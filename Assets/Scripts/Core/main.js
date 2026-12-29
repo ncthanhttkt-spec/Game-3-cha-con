@@ -9,6 +9,7 @@ import { MomPatrolController } from '../Characters/momPatrol.js';
 import { HouseScene3D } from '../../Scenes/houseScene3D.js';
 import { CookingMiniGameModal } from '../MiniGames/cookingMiniGame.js';
 import { GameUIController, renderFatalDataError } from '../UI/uiController.js';
+import { getDisplayName } from '../UI/characterNames.js';
 import { CharacterModelRegistry } from '../../Art/Models/modelRegistry.js';
 
 async function bootstrapGame() {
@@ -129,6 +130,8 @@ async function bootstrapGame() {
 
   const triggerSneakCaught = () => {
     actors.ba.setSneaking(false);
+    actors.ba.setPose('embarrassed', 2.8);
+    actors.me.setPose('tired', 2.2);
     sneakElapsedSec = 0;
     caughtCooldownSec = 3.0;
     momPatrol.triggerCaughtFlash();
@@ -136,7 +139,7 @@ async function bootstrapGame() {
     engine.performDirectHandling('choi_len', { caughtByMom: true, nearMom: true });
     saveGame(engine);
     ui.showToast(
-      'BỊ MẸ BẮT QUẢ TANG! Ba giật mình làm rơi máy — Niềm tin Mẹ & Kiên nhẫn giảm mạnh.',
+      'BỊ MẸ NHI BẮT QUẢ TANG! Ba Rô giật mình làm rơi máy — Niềm tin & Kiên nhẫn giảm mạnh.',
       'danger'
     );
     ui.updateHud({ footstepProximity: momPatrol.getFootstepProximity(actors.ba.position) });
@@ -185,10 +188,18 @@ async function bootstrapGame() {
         if (res.caughtByMom) {
           sound.playCaughtAlert();
           momPatrol.triggerCaughtFlash();
-          ui.showToast('Mẹ bắt gặp Ba chơi lén ngay trong tình huống! Niềm tin Mẹ giảm mạnh.', 'danger');
+          actors.ba.setPose('embarrassed', 2.6);
+          actors.me.setPose('tired', 2.0);
+          ui.showToast('Mẹ Nhi bắt gặp Ba Rô chơi lén! Niềm tin giảm nặng.', 'danger');
         } else {
           sound.playSuccess();
-          const replyPreview = res.diaryEntry?.text ? ` — ${res.diaryEntry.authorTitle}: “${res.diaryEntry.text}”` : '';
+          if (res.method === 'lam_cung' || res.method === 'thoa_thuan') {
+            actors.ba.setPose('happy', 1.8);
+          } else if (res.method === 'ra_lenh') {
+            actors.ba.setPose('tired', 1.6);
+          }
+          const authorName = getDisplayName(res.diaryEntry?.author);
+          const replyPreview = res.diaryEntry?.text ? ` — ${authorName}: “${res.diaryEntry.text}”` : '';
           ui.showToast(
             res.launchesMiniGame
               ? 'Mở mini-game...'
@@ -210,6 +221,9 @@ async function bootstrapGame() {
         try {
           const res = engine.performActivity(activityId);
           sound.playSuccess();
+          if (activityId === 'kem_anh_hoc') { actors.ba.setPose('study', 2.2); actors.anh.setPose('study', 2.2); }
+          else if (activityId === 'bua_nhanh') { actors.ba.setPose('eat', 2.0); actors.anh.setPose('eat', 2.0); actors.ut.setPose('eat', 2.0); }
+          else if (activityId === 'choi_chung_ngoai_san') { actors.ba.setPose('happy', 2.2); actors.anh.setPose('happy', 2.2); actors.ut.setPose('happy', 2.2); }
           ui.showToast(
             res.fulfilledPromises > 0
               ? `Hoàn thành! Ba đã giữ trọn ${res.fulfilledPromises} lời hứa với con!`
@@ -303,19 +317,19 @@ async function bootstrapGame() {
 
       <div class="start-genders">
         <label>
-          <span>Con đầu (14 tuổi)</span>
+          <span>Cu Game (14 tuổi)</span>
           <select id="startGenderAnh">
-            <option value="chua_chot">Chưa chốt (Con đầu)</option>
-            <option value="nam">Con trai (Anh hai)</option>
-            <option value="nu">Con gái (Chị hai)</option>
+            <option value="nam">Bé trai (tạo hình mẫu)</option>
+            <option value="chua_chot">Chưa chốt</option>
+            <option value="nu">Bé gái</option>
           </select>
         </label>
         <label>
-          <span>Con nhỏ (6 tuổi)</span>
+          <span>Tony (6 tuổi)</span>
           <select id="startGenderUt">
-            <option value="chua_chot">Chưa chốt (Út)</option>
-            <option value="nam">Bé trai (Bé út)</option>
-            <option value="nu">Bé gái (Bé út)</option>
+            <option value="nam">Bé trai (tạo hình mẫu)</option>
+            <option value="chua_chot">Chưa chốt</option>
+            <option value="nu">Bé gái</option>
           </select>
         </label>
       </div>

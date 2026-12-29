@@ -25,10 +25,10 @@ export const FOOD_GROUP_ICONS = {
 };
 
 export const AVATAR_COLORS = {
-  ba:  { bg: '#E3EFE7', ring: '#3D7454', text: '#264D36', short: 'Ba' },
-  me:  { bg: '#F7E5DF', ring: '#B95A42', text: '#7C3524', short: 'Mẹ' },
-  anh: { bg: '#E4ECF4', ring: '#3F6B94', text: '#284A69', short: 'A' },
-  ut:  { bg: '#FAF0DC', ring: '#D4A04F', text: '#7A5619', short: 'Ú' }
+  ba:  { bg: '#E3EFE7', ring: '#3D7454', text: '#264D36', short: 'Rô' },
+  me:  { bg: '#F7E5DF', ring: '#B95A42', text: '#7C3524', short: 'Nhi' },
+  anh: { bg: '#E4ECF4', ring: '#3F6B94', text: '#284A69', short: 'CG' },
+  ut:  { bg: '#FAF0DC', ring: '#D4A04F', text: '#7A5619', short: 'To' }
 };
 
 export function renderAvatarHtml(charId, size = 'md') {

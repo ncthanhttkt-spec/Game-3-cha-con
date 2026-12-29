@@ -124,7 +124,6 @@ summary:focus-visible {
   box-shadow: 0 2px 6px rgba(59, 43, 36, 0.14);
   cursor: pointer;
   will-change: transform;
-  transition: opacity var(--ease-ui), border-color var(--ease-ui);
 }
 
 /* Mở rộng vùng chạm cảm ứng vô hình lên ~44px chiều cao mà không làm phồng nhãn */

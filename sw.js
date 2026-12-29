@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ba-cha-con-offline-v7';
+const CACHE_NAME = 'ba-cha-con-offline-v9';
 
 const CORE_ASSETS = [
   './',
@@ -7,6 +7,7 @@ const CORE_ASSETS = [
   './manifest.json',
   './Assets/Art/icon.svg',
   './Assets/Art/proceduralTextures.js',
+  './Assets/Art/geometryBatcher.js',
   './Assets/Art/Models/models.json',
   './Assets/Art/Models/modelRegistry.js',
   './Assets/StreamingAssets/balance.json',
@@ -22,6 +23,7 @@ const CORE_ASSETS = [
   './Assets/Scripts/Characters/momPatrol.js',
   './Assets/Scripts/MiniGames/cookingMiniGame.js',
   './Assets/Scripts/UI/icons.js',
+  './Assets/Scripts/UI/characterNames.js',
   './Assets/Scripts/UI/uiController.js',
   './Assets/Scenes/houseScene3D.js',
   './Assets/Vendor/three/three.module.min.js',

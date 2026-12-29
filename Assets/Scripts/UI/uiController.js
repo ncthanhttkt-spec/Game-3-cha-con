@@ -1,6 +1,7 @@
 import { ROOM_BOUNDS } from '../Characters/navigationGraph.js';
 import { saveGame, loadGame, hasSavedGame } from '../Core/saveSystem.js';
 import { UI_ICONS, renderAvatarHtml } from './icons.js';
+import { getDisplayName, applyDisplayNamesToTitle } from './characterNames.js';
 
 const METHOD_NAMES = {
   ra_lenh: 'Ra lệnh',
@@ -15,11 +16,11 @@ const METHOD_NAMES = {
 const ACTIVITY_LABELS = {
   bua_nhanh: 'Bữa ăn nhanh',
   nau_mam_com: 'Nấu mâm cơm',
-  kem_anh_hoc: 'Kèm {anh} ôn bài',
-  cung_ut_kham_pha: 'Học vui với {ut}',
+  kem_anh_hoc: 'Kèm Cu Game ôn bài',
+  cung_ut_kham_pha: 'Học vui với Tony',
   choi_chung_ngoai_san: 'Chơi cùng ngoài sân',
   do_con_ngu: 'Dỗ con nghỉ / ngủ',
-  phu_viec_nha: 'Phụ Mẹ dọn nhà'
+  phu_viec_nha: 'Phụ Mẹ Nhi dọn nhà'
 };
 
 const ROOM_SHORT_ACTION = {
@@ -30,16 +31,16 @@ const ROOM_SHORT_ACTION = {
 };
 
 const STAT_LABELS = {
-  'anh.no': 'No ({anh})',
-  'anh.tinh_tao': 'Tỉnh táo ({anh})',
-  'anh.tien_bo': 'Tiến bộ ({anh})',
-  'anh.vui': 'Vui ({anh})',
-  'ut.no': 'No ({ut})',
-  'ut.tinh_tao': 'Tỉnh táo ({ut})',
-  'ut.tien_bo': 'Tiến bộ ({ut})',
-  'ut.vui': 'Vui ({ut})',
+  'anh.no': 'No (Cu Game)',
+  'anh.tinh_tao': 'Tỉnh táo (Cu Game)',
+  'anh.tien_bo': 'Tiến bộ (Cu Game)',
+  'anh.vui': 'Vui (Cu Game)',
+  'ut.no': 'No (Tony)',
+  'ut.tinh_tao': 'Tỉnh táo (Tony)',
+  'ut.tien_bo': 'Tiến bộ (Tony)',
+  'ut.vui': 'Vui (Tony)',
   'shared.gan_ket': 'Gắn kết',
-  'shared.niem_tin_me': 'Niềm tin Mẹ',
+  'shared.niem_tin_me': 'Niềm tin Mẹ Nhi',
   'ba.kien_nhan': 'Kiên nhẫn',
   'ba.them_game': 'Thèm game'
 };
@@ -295,7 +296,7 @@ export class GameUIController {
     const rules = this.engine.balance.statRules;
     const cs = this.engine.state.stats[childId];
     const hasSit = this.engine.getMatchingSituations({ character: childId }).length > 0;
-    if (hasSit) return { text: 'Cần Ba!', warn: true };
+    if (hasSit) return { text: 'Cần Ba Rô!', warn: true };
     if (cs.no < rules.lowHungerThreshold) return { text: `Đói · ${cs.no}`, warn: true };
     if (cs.tinh_tao < rules.lowAlertnessThreshold) return { text: `Mệt · ${cs.tinh_tao}`, warn: true };
     if (cs.vui < rules.lowFunThreshold) return { text: `Buồn · ${cs.vui}`, warn: true };
@@ -349,7 +350,7 @@ export class GameUIController {
     const dockEl = document.getElementById('hudChildrenDock');
     dockEl.innerHTML = ['anh', 'ut'].map((cid) => {
       const urg = cid === 'anh' ? anhUrg : utUrg;
-      const name = this.engine.getCharacterTitle(cid);
+      const name = getDisplayName(cid);
       return `<button type="button" class="child-card ${urg.warn ? 'needs-attention' : ''}" data-focus-char="${cid}">
         ${renderAvatarHtml(cid, 'sm')}
         <div class="child-meta">
@@ -375,13 +376,13 @@ export class GameUIController {
       alertEl.classList.remove('hidden');
       if (alertState === 'danger') {
         alertEl.className = 'patrol-alert danger';
-        alertTextEl.textContent = 'Mẹ rất gần! Bấm "Giấu máy" ngay!';
+        alertTextEl.textContent = 'Mẹ Nhi rất gần! Bấm "Giấu máy" ngay!';
       } else if (alertState === 'sneak') {
         alertEl.className = 'patrol-alert sneak-on';
-        alertTextEl.textContent = 'Đang chơi lén — chú ý bước chân Mẹ';
+        alertTextEl.textContent = 'Đang chơi lén — chú ý bước chân Mẹ Nhi';
       } else {
         alertEl.className = 'patrol-alert info';
-        alertTextEl.textContent = `Tiếng bước chân Mẹ gần ${roomLabel}`;
+        alertTextEl.textContent = `Tiếng bước chân Mẹ Nhi gần ${roomLabel}`;
       }
     }
 
@@ -421,7 +422,7 @@ export class GameUIController {
         scr.visible &&
         (id === 'ba' || id === this._selectedCharId || hasSit || isMomNear || dist <= 5.8);
 
-      const title = this.engine.getCharacterTitle(id);
+      const title = getDisplayName(id);
       let labelText = title;
       if (id === 'ba' && actor.isSneaking) labelText = `${title} · Lén`;
       else if (hasSit) labelText = `${title} (!)`;
@@ -446,11 +447,6 @@ export class GameUIController {
           prev.dim = true;
         }
         continue;
-      }
-
-      if (prev.dim !== false) {
-        el.classList.remove('tag-dim');
-        prev.dim = false;
       }
 
       const size = this._tagMeasurements[id] || { w: el.offsetWidth || 72, h: el.offsetHeight || 30 };
@@ -516,12 +512,12 @@ export class GameUIController {
       }
     }
 
-    // Ẩn nhãn ưu tiên thấp nếu vẫn chồng ở khung hẹp (736×414, 640×360)
+    // Ẩn ngay nhãn ưu tiên thấp nếu vẫn chồng ở khung hẹp (736×414, 640×360)
     const placed = [];
     const byPriority = [...activeItems].sort((a, b) => b.priority - a.priority);
     for (const item of byPriority) {
       const collides = placed.some(
-        (p) => Math.abs(p.x - item.x) < (p.w + item.w) * 0.5 + 2 && Math.abs(p.y - item.y) < (p.h + item.h) * 0.5 + 2
+        (p) => Math.abs(p.x - item.x) < (p.w + item.w) * 0.5 + 4 && Math.abs(p.y - item.y) < (p.h + item.h) * 0.5 + 4
       );
       if (collides) {
         item.hiddenByCollision = true;
@@ -538,6 +534,10 @@ export class GameUIController {
           prev.dim = true;
         }
         continue;
+      }
+      if (prev.dim !== false) {
+        item.el.classList.remove('tag-dim');
+        prev.dim = false;
       }
       const rx = Math.round(item.x);
       const ry = Math.round(item.y);
@@ -595,7 +595,7 @@ export class GameUIController {
       return `<section class="fam-card">
         <div class="fam-card-head">
           ${renderAvatarHtml(cid, 'md')}
-          <strong>${this.engine.getCharacterTitle(cid)}</strong>
+          <strong>${getDisplayName(cid)}</strong>
         </div>
         ${this._renderStatBar('No', cs.no, cs.no < rules.lowHungerThreshold ? 'tone-brick' : '')}
         ${this._renderStatBar('Tỉnh táo', cs.tinh_tao, cs.tinh_tao < rules.lowAlertnessThreshold ? 'tone-amber' : 'tone-slate')}
@@ -626,13 +626,13 @@ export class GameUIController {
                 <strong>Cả nhà</strong>
               </div>
               ${this._renderStatBar('Gắn kết', st.stats.shared.gan_ket, st.stats.shared.gan_ket < 35 ? 'tone-brick' : '')}
-              ${this._renderStatBar('Niềm tin Mẹ', st.stats.shared.niem_tin_me, st.stats.shared.niem_tin_me < rules.askPermissionMinTrust ? 'tone-amber' : 'tone-slate')}
+              ${this._renderStatBar('Niềm tin Mẹ Nhi', st.stats.shared.niem_tin_me, st.stats.shared.niem_tin_me < rules.askPermissionMinTrust ? 'tone-amber' : 'tone-slate')}
               ${promiseNote}
             </section>
             <section class="fam-card">
               <div class="fam-card-head">
                 ${renderAvatarHtml('ba', 'md')}
-                <strong>Ba</strong>
+                <strong>Ba Rô</strong>
               </div>
               ${this._renderStatBar('Kiên nhẫn', st.stats.ba.kien_nhan, st.stats.ba.kien_nhan < 20 ? 'tone-brick' : '')}
               ${this._renderStatBar('Thèm game', st.stats.ba.them_game, st.stats.ba.them_game >= rules.highGameCravingThreshold ? 'tone-amber' : 'tone-slate')}
@@ -659,8 +659,8 @@ export class GameUIController {
           <div class="modal-title-group">
             ${renderAvatarHtml('ba', 'md')}
             <div>
-              <h2>Điện thoại của Ba</h2>
-              <p class="modal-sub">Thèm game: ${this.engine.state.stats.ba.them_game} · Niềm tin Mẹ: ${trust}/${minTrust}</p>
+              <h2>Điện thoại của Ba Rô</h2>
+              <p class="modal-sub">Thèm game: ${this.engine.state.stats.ba.them_game} · Niềm tin Mẹ Nhi: ${trust}/${minTrust}</p>
             </div>
           </div>
           <button type="button" class="btn-close" id="btnCloseModal" aria-label="Đóng">${UI_ICONS.close}</button>
@@ -668,12 +668,12 @@ export class GameUIController {
         <div class="modal-body-scroll">
           <div class="phone-options">
             <button type="button" class="phone-option-card" id="optAskMom" ${canAsk ? '' : 'disabled'}>
-              <strong>Xin phép Mẹ giải trí</strong>
-              <span>${canAsk ? 'Công khai 45 phút, giảm thèm game bền vững và giữ Niềm tin Mẹ.' : `Cần Niềm tin Mẹ từ ${minTrust} trở lên để xin phép.`}</span>
+              <strong>Xin phép Mẹ Nhi giải trí</strong>
+              <span>${canAsk ? 'Công khai 45 phút, giảm thèm game bền vững và giữ Niềm tin Mẹ Nhi.' : `Cần Niềm tin Mẹ Nhi từ ${minTrust} trở lên để xin phép.`}</span>
             </button>
             <button type="button" class="phone-option-card sneak-opt" id="optSneakPlay">
-              <strong>Chơi lén khi Mẹ đi tuần</strong>
-              <span>Rủi ro bị Mẹ bắt tại trận, ảnh hưởng Niềm tin Mẹ và cách các con nhìn Ba.</span>
+              <strong>Chơi lén khi Mẹ Nhi đi tuần</strong>
+              <span>Rủi ro bị Mẹ Nhi bắt tại trận, ảnh hưởng niềm tin và cách Cu Game, Tony nhìn Ba Rô.</span>
             </button>
           </div>
         </div>
@@ -776,8 +776,8 @@ export class GameUIController {
 
       situationSectionHtml = `
         <div class="sit-intro">
-          <h3>${this.engine.formatText(activeSituation.title)}</h3>
-          <p class="sit-prompt">${this.engine.formatText(activeSituation.prompt)}</p>
+          <h3>${applyDisplayNamesToTitle(this.engine.formatText(activeSituation.title))}</h3>
+          <p class="sit-prompt">${applyDisplayNamesToTitle(this.engine.formatText(activeSituation.prompt))}</p>
         </div>
         <div class="choices-grid">${choicesHtml}</div>
       `;
@@ -857,7 +857,7 @@ export class GameUIController {
         return `<li class="diary-entry">
           ${renderAvatarHtml(entry.author, 'md')}
           <div class="diary-text-col">
-            <span class="diary-author">${entry.authorTitle} · buổi ${phLabel}</span>
+            <span class="diary-author">${getDisplayName(entry.author)} · buổi ${phLabel}</span>
             <p class="diary-quote">“${entry.text}”</p>
           </div>
         </li>`;
@@ -937,19 +937,19 @@ export class GameUIController {
             <div class="set-group">
               <h4>Giới tính hai con</h4>
               <label class="set-row">
-                <span>Con đầu (14 tuổi)</span>
+                <span>Cu Game (14 tuổi · mã <code>anh</code>)</span>
                 <select id="selGenderAnh">
-                  <option value="chua_chot" ${gAnh === 'chua_chot' ? 'selected' : ''}>Chưa chốt (Con đầu)</option>
-                  <option value="nam" ${gAnh === 'nam' ? 'selected' : ''}>Con trai (Anh hai)</option>
-                  <option value="nu" ${gAnh === 'nu' ? 'selected' : ''}>Con gái (Chị hai)</option>
+                  <option value="chua_chot" ${gAnh === 'chua_chot' ? 'selected' : ''}>Chưa chốt</option>
+                  <option value="nam" ${gAnh === 'nam' ? 'selected' : ''}>Bé trai</option>
+                  <option value="nu" ${gAnh === 'nu' ? 'selected' : ''}>Bé gái</option>
                 </select>
               </label>
               <label class="set-row">
-                <span>Con nhỏ (6 tuổi)</span>
+                <span>Tony (6 tuổi · mã <code>ut</code>)</span>
                 <select id="selGenderUt">
-                  <option value="chua_chot" ${gUt === 'chua_chot' ? 'selected' : ''}>Chưa chốt (Út)</option>
-                  <option value="nam" ${gUt === 'nam' ? 'selected' : ''}>Bé trai (Bé út)</option>
-                  <option value="nu" ${gUt === 'nu' ? 'selected' : ''}>Bé gái (Bé út)</option>
+                  <option value="chua_chot" ${gUt === 'chua_chot' ? 'selected' : ''}>Chưa chốt</option>
+                  <option value="nam" ${gUt === 'nam' ? 'selected' : ''}>Bé trai</option>
+                  <option value="nu" ${gUt === 'nu' ? 'selected' : ''}>Bé gái</option>
                 </select>
               </label>
             </div>
@@ -977,7 +977,7 @@ export class GameUIController {
               <div class="fbx-grid">
                 ${['ba', 'me', 'anh', 'ut'].map((cid) => `
                   <label class="fbx-picker">
-                    <span><strong>${this.engine.getCharacterTitle(cid)}</strong> (<code>${cid}</code>)</span>
+                    <span><strong>${getDisplayName(cid)}</strong> (<code>${cid}</code>)</span>
                     <input type="file" accept=".fbx,.glb,.gltf" data-model-char="${cid}" />
                   </label>
                 `).join('')}
