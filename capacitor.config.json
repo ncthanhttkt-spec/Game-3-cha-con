@@ -1,0 +1,15 @@
+{
+  "appId": "vn.bachacon.family3d",
+  "appName": "Ba Cha Con",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#1b2233",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "ScreenOrientation": {
+      "defaultOrientation": "landscape"
+    }
+  }
+}

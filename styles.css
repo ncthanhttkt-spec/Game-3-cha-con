@@ -12,7 +12,7 @@
   --notebook-line: #cfe0f0;
   --notebook-margin: #d96b63;
   --font-ui: 'Segoe UI', system-ui, -apple-system, 'Roboto', sans-serif;
-  --font-diary: 'Georgia', 'Times New Roman', serif;
+  --font-diary: 'Segoe UI', system-ui, -apple-system, 'Roboto', sans-serif;
 }
 
 * {
@@ -802,7 +802,8 @@ body {
 .diary-entry {
   font-family: var(--font-diary);
   font-size: 15px;
-  line-height: 1.5;
+  font-style: italic;
+  line-height: 1.55;
 }
 
 .diary-author {
@@ -939,18 +940,21 @@ body {
   .rotate-hint { display: flex; }
 }
 
-@media (max-width: 780px) {
+@media (max-width: 820px) {
   .cooking-layout,
   .settings-grid,
   .start-genders {
     grid-template-columns: 1fr;
   }
   .children-dock {
-    top: 92px;
-    left: 8px;
+    top: 98px;
+    left: 10px;
   }
   .child-card {
-    width: 168px;
+    width: 172px;
     padding: 6px 8px;
+  }
+  .toast-layer {
+    bottom: 112px;
   }
 }

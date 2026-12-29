@@ -50,6 +50,7 @@ async function bootstrapGame() {
   let sneakElapsedSec = 0;
   let sneakStartCraving = 0;
   let caughtCooldownSec = 0;
+  let sneakRestartCooldownSec = 0;
   let ui = null;
 
   const isAnyModalOpen = () =>
@@ -232,6 +233,9 @@ async function bootstrapGame() {
           ui.showToast('Vừa bị Mẹ nhắc xong, Ba chưa thể mở máy lại lúc này!', 'danger');
           return;
         }
+        if (sneakRestartCooldownSec > 0) {
+          return;
+        }
         actors.ba.setSneaking(true);
         sneakElapsedSec = 0;
         sneakStartCraving = engine.state.stats.ba.them_game;
@@ -262,7 +266,7 @@ async function bootstrapGame() {
         scene3d.setPhaseLighting(ph.id);
         actors.anh.relocateForPhase(ph.id);
         actors.ut.relocateForPhase(ph.id);
-        actors.ba.moveTo(ROOM_BOUNDS.bep.center);
+        actors.ba.moveTo({ x: -2.2, z: -4.9 });
         saveGame(engine);
         ui.showToast(`Chào buổi ${ph.label} Ngày ${engine.state.day}!`);
         ui.updateHud({ footstepProximity: momPatrol.getFootstepProximity(actors.ba.position) });
@@ -418,6 +422,7 @@ async function bootstrapGame() {
 
     if (gameStarted && !modalOpen) {
       if (caughtCooldownSec > 0) caughtCooldownSec = Math.max(0, caughtCooldownSec - dt);
+      if (sneakRestartCooldownSec > 0) sneakRestartCooldownSec = Math.max(0, sneakRestartCooldownSec - dt);
 
       // Di chuyển bằng WASD / phím mũi tên (xoay theo góc nhìn camera chéo)
       let inX = 0;
@@ -444,6 +449,7 @@ async function bootstrapGame() {
         if (patrolInfo.momSeesBa) {
           triggerSneakCaught();
         } else if (sneakStartCraving > 0 && sneakElapsedSec > 8.0) {
+          sneakRestartCooldownSec = 1.5;
           stopSneakingCleanly('Ba vừa lén chơi xong một ván ngắn — nhưng Mẹ có thể đang nghi!');
         }
       }

@@ -243,7 +243,7 @@ export class GameUIController {
     btnSneak.classList.toggle('active-danger', this.actors.ba.isSneaking);
 
     const btnNext = document.getElementById('btnNextPhase');
-    btnNext.textContent = phase.id === 'dem' ? 'Khép lại ngày & Xem nhật ký con' : 'Qua buổi tiếp theo';
+    btnNext.textContent = phase.id === 'dem' ? 'Khép ngày · Nhật ký con' : 'Qua buổi tiếp theo';
   }
 
   updateFloatingNametags(headVecScratch) {
@@ -568,12 +568,16 @@ export class GameUIController {
     });
 
     this.modalRoot.querySelector('#btnLoadSlot').addEventListener('click', () => {
-      loadGame(this.engine);
-      this.actors.anh.setGender(this.engine.state.genders.anh);
-      this.actors.ut.setGender(this.engine.state.genders.ut);
-      this.scene3d.setPhaseLighting(this.engine.currentPhase.id);
-      this.closeModal();
-      this.showToast('Đã nạp lại bản lưu game.');
+      try {
+        loadGame(this.engine);
+        this.actors.anh.setGender(this.engine.state.genders.anh);
+        this.actors.ut.setGender(this.engine.state.genders.ut);
+        this.scene3d.setPhaseLighting(this.engine.currentPhase.id);
+        this.closeModal();
+        this.showToast('Đã nạp lại bản lưu game.');
+      } catch (err) {
+        this.showToast(`Không đọc được bản lưu: ${err.message}`, 'danger');
+      }
     });
 
     this.modalRoot.querySelector('#btnResetGame').addEventListener('click', () => {

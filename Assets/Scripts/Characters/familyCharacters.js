@@ -66,7 +66,7 @@ function createCapsuleCharacterMesh(charId, gender = 'chua_chot', lowPoly = fals
   });
   const ringMesh = new THREE.Mesh(ringGeo, ringMat);
   ringMesh.rotation.x = -Math.PI / 2;
-  ringMesh.position.y = 0.02;
+  ringMesh.position.y = 0.055;
   group.add(ringMesh);
 
   // Phần thân viên nang (áo + quần cách điệu dễ nhận diện)
@@ -368,7 +368,7 @@ export class FamilyCharacterActor {
 
 export function createInitialFamilyActors(genders, lowPoly = false) {
   return {
-    ba:  new FamilyCharacterActor('ba',  ROOM_BOUNDS.bep.center, 'nam', lowPoly),
+    ba:  new FamilyCharacterActor('ba',  { x: -2.2, z: -4.9 }, 'nam', lowPoly),
     me:  new FamilyCharacterActor('me',  { x: -5.5, z: -4.6 }, 'nu', lowPoly),
     anh: new FamilyCharacterActor('anh', { x:  4.5, z: -4.0 }, genders.anh, lowPoly),
     ut:  new FamilyCharacterActor('ut',  { x:  4.0, z:  3.5 }, genders.ut, lowPoly)

@@ -50,7 +50,7 @@ export class MomPatrolController {
     this.visionMesh = new THREE.Mesh(coneGeo, this.visionMat);
     // Xoay nằm ngang trên sàn, hướng trục quạt trùng chiều nhìn (+Z) của Mẹ
     this.visionMesh.rotation.x = Math.PI / 2;
-    this.visionMesh.position.y = 0.04;
+    this.visionMesh.position.y = 0.062;
     this.mom.root.add(this.visionMesh);
   }
 
@@ -65,7 +65,7 @@ export class MomPatrolController {
     });
     this.waveMesh = new THREE.Mesh(ringGeo, this.waveMat);
     this.waveMesh.rotation.x = -Math.PI / 2;
-    this.waveMesh.position.y = 0.045;
+    this.waveMesh.position.y = 0.068;
     this.scene.add(this.waveMesh);
     this.waveProgress = 1;
   }
@@ -141,7 +141,7 @@ export class MomPatrolController {
       this.stepSoundTimer -= dt;
       if (this.stepSoundTimer <= 0) {
         this.stepSoundTimer = 0.52;
-        this.waveMesh.position.set(this.mom.position.x, 0.045, this.mom.position.z);
+        this.waveMesh.position.set(this.mom.position.x, 0.068, this.mom.position.z);
         this.waveProgress = 0;
         if (proximity > 0) {
           this.sound.playFootstep(proximity);
