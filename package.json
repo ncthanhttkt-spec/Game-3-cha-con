@@ -1,0 +1,13 @@
+{
+  "name": "ba-cha-con",
+  "version": "1.0.0",
+  "description": "BA CHA CON - Game 3D mo phong doi song gia dinh (Offline WebGL / Android PWA)",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/core.test.mjs",
+    "start": "node tools/server.mjs"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}
