@@ -1,0 +1,55 @@
+{
+  "_ghi_chu": "DAY LA DU LIEU MAU DE DOI CHIEU CAU TRUC, CHUA PHAI DU LIEU CHINH THUC.",
+  "schemaVersion": 1,
+  "timeSettings": {
+    "realMinutesPerDay": 10,
+    "phases": [
+      { "id": "sang", "label": "Sáng", "ratio": 0.25 },
+      { "id": "chieu", "label": "Chiều", "ratio": 0.25 },
+      { "id": "toi", "label": "Tối", "ratio": 0.30 },
+      { "id": "dem", "label": "Đêm", "ratio": 0.20 }
+    ]
+  },
+  "characters": {
+    "ba": { "gender": "nam" },
+    "me": { "gender": "nu" },
+    "anh": { "gender": "chua_chot", "genderEditable": true },
+    "ut": { "gender": "chua_chot", "genderEditable": true }
+  },
+  "initialStats": {
+    "anh": { "no": 70, "tinh_tao": 80, "tien_bo": 50, "vui": 60 },
+    "ut":  { "no": 75, "tinh_tao": 85, "tien_bo": 50, "vui": 75 },
+    "shared": { "gan_ket": 55, "niem_tin_me": 65 },
+    "ba": { "kien_nhan": 70, "them_game": 40 }
+  },
+  "statRules": {
+    "minStat": 0,
+    "maxStat": 100,
+    "lowAlertnessThreshold": 30,
+    "lowAlertnessStudyMultiplier": 0.5,
+    "lowFunThreshold": 30,
+    "lowHungerThreshold": 30,
+    "zeroPatienceForcedMethod": "ra_lenh",
+    "highGameCravingThreshold": 70,
+    "highBondingAutoDisciplineThreshold": 75,
+    "brokenPromiseTrustPenalty": -20
+  },
+  "momPatrol": {
+    "walkSpeed": 2.2,
+    "visionRange": 6.0,
+    "visionAngleDeg": 70,
+    "footstepWarningRadius": 9.0,
+    "caughtTrustPenalty": -15
+  },
+  "miniGames": {
+    "nau_mam_com": {
+      "requiredNutritionGroups": ["tinh_bot", "dam", "rau_cu", "canh"],
+      "maxIngredientsPerMeal": 5,
+      "completionEffects": {
+        "anh": { "no": 25, "vui": 10 },
+        "ut": { "no": 25, "vui": 10 },
+        "shared": { "gan_ket": 10, "niem_tin_me": 10 }
+      }
+    }
+  }
+}
