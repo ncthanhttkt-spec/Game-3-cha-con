@@ -1,0 +1,459 @@
+{
+  "schemaVersion": 2,
+  "allowedMethods": [
+    "ra_lenh",
+    "giai_thich",
+    "thoa_thuan",
+    "lam_cung",
+    "nhuong_bo",
+    "choi_len",
+    "xin_phep"
+  ],
+  "allowedRooms": ["bep", "phong_ngu", "goc_hoc", "san"],
+  "allowedPhases": ["sang", "chieu", "toi", "dem"],
+  "allowedCharacters": ["ba", "me", "anh", "ut"],
+  "situations": [
+    {
+      "id": "d1_sang_ut_ken_an",
+      "dayRange": [1, 3],
+      "allowedPhases": ["sang", "toi"],
+      "room": "bep",
+      "character": "ut",
+      "condition": { "target": "ut", "stat": "no", "op": "<=", "value": 75 },
+      "title": "{ut} đẩy đĩa rau ra xa",
+      "prompt": "{ut} cầm thìa gõ leng keng vào bát, nhất quyết lắc đầu không đụng tới miếng cà rốt nào.",
+      "choices": [
+        {
+          "method": "ra_lenh",
+          "label": "Ngồi ngay ngắn ăn hết rau ngay, không Ba dọn mâm đấy!",
+          "costMinutes": 20,
+          "effects": { "ut.no": 12, "ut.vui": -12, "shared.gan_ket": -6, "ba.kien_nhan": -6 },
+          "diaryAuthor": "ut",
+          "diaryLine": "Lúc ăn cơm Ba quát làm con sợ, nuốt miếng rau mà chẳng thấy ngon."
+        },
+        {
+          "method": "giai_thich",
+          "label": "Ăn cà rốt giúp mắt tinh với chạy ngoài sân khỏe hơn đó con.",
+          "costMinutes": 40,
+          "effects": { "ut.no": 15, "ut.vui": 2, "shared.gan_ket": 3, "ba.kien_nhan": -8 },
+          "diaryAuthor": "ut",
+          "diaryLine": "Ba bảo ăn cà rốt xong ra sân chạy khỏe như siêu nhân nên con ăn thử."
+        },
+        {
+          "method": "lam_cung",
+          "label": "Ba con mình thi xem ai nhai giòn miếng cà rốt xong trước nào!",
+          "costMinutes": 60,
+          "effects": { "ut.no": 18, "ut.vui": 10, "shared.gan_ket": 5, "ba.kien_nhan": -12 },
+          "diaryAuthor": "ut",
+          "diaryLine": "Hôm nay con với Ba thi nhai cà rốt rôm rốp, con thắng Ba luôn!"
+        },
+        {
+          "method": "nhuong_bo",
+          "label": "Thôi bỏ rau qua một bên, ăn tạm mấy miếng thịt đi con.",
+          "costMinutes": 20,
+          "effects": { "ut.no": 8, "ut.vui": 8, "ut.tien_bo": -5, "shared.niem_tin_me": -8, "ba.kien_nhan": -2 },
+          "diaryAuthor": "ut",
+          "diaryLine": "Ba chiều con cho bỏ lại cả đĩa rau, lát Mẹ nhìn mâm cơm thở dài."
+        }
+      ]
+    },
+    {
+      "id": "d1_chieu_anh_dien_thoai_truoc_gio_hoc",
+      "dayRange": [1, 3],
+      "allowedPhases": ["chieu", "toi"],
+      "room": "goc_hoc",
+      "character": "anh",
+      "condition": { "target": "anh", "stat": "tinh_tao", "op": ">=", "value": 30 },
+      "title": "{anh} mải lướt điện thoại cạnh chồng đề cương",
+      "prompt": "Sách ôn thi đã mở sẵn trên bàn nhưng {anh} vẫn dán mắt vào màn hình: 'Con giải lao nốt tí thôi mà Ba, bài hôm nay căng lắm.'",
+      "choices": [
+        {
+          "method": "ra_lenh",
+          "label": "Đưa ngay điện thoại đây cho Ba, ngồi vào bàn học!",
+          "costMinutes": 20,
+          "effects": { "anh.tien_bo": 8, "anh.vui": -14, "shared.gan_ket": -8, "ba.kien_nhan": -6 },
+          "diaryAuthor": "anh",
+          "diaryLine": "Ba tịch thu điện thoại cái rụp không thèm nghe con nói một câu. Ngồi vào bàn mà đầu óc bức bối."
+        },
+        {
+          "method": "giai_thich",
+          "label": "Lướt thêm dễ mỏi mắt lắm, mình làm xong phần khó lúc đầu óc còn tỉnh nhé.",
+          "costMinutes": 40,
+          "effects": { "anh.tien_bo": 10, "anh.vui": 2, "shared.gan_ket": 3, "ba.kien_nhan": -8 },
+          "diaryAuthor": "anh",
+          "diaryLine": "Ba nói chuyện nhẹ nhàng nên con tự úp điện thoại xuống để giải nốt đề Toán."
+        },
+        {
+          "method": "thoa_thuan",
+          "label": "Con giải xong 2 bài đề cương chiều nay, tối Ba ra sân chơi cùng hai con!",
+          "costMinutes": 35,
+          "createsPromiseTag": "choi_cung_con",
+          "effects": { "anh.tien_bo": 12, "anh.vui": 6, "shared.gan_ket": 4, "ba.kien_nhan": -6 },
+          "diaryAuthor": "anh",
+          "diaryLine": "Ba giao kèo làm xong 2 bài thì tối cả nhà ra sân thư giãn, nghe công bằng phết."
+        },
+        {
+          "method": "lam_cung",
+          "label": "Đâu bài nào khoai nhất chỉ Ba xem, Ba ngồi nháp cùng con 30 phút đầu.",
+          "costMinutes": 60,
+          "effects": { "anh.tien_bo": 15, "anh.vui": 8, "shared.gan_ket": 6, "ba.kien_nhan": -12 },
+          "diaryAuthor": "anh",
+          "diaryLine": "Lâu lắm mới thấy Ba ngồi cặm cụi đọc đề cùng con, tuy Ba quên công thức nhưng vui."
+        }
+      ]
+    },
+    {
+      "id": "d1_chieu_ba_them_game_khi_me_di_tuan",
+      "dayRange": [1, 3],
+      "allowedPhases": ["sang", "chieu", "toi"],
+      "room": "phong_ngu",
+      "character": "ba",
+      "condition": { "target": "ba", "stat": "them_game", "op": ">=", "value": 45 },
+      "title": "Điện thoại Ba báo giải đấu cuối tuần vừa mở",
+      "prompt": "Cơn thèm game nổi lên đúng lúc nhà đang tạm yên ắng, nhưng thấp thoáng ngoài hành lang có tiếng bước chân của Mẹ.",
+      "choices": [
+        {
+          "method": "xin_phep",
+          "label": "Ra hỏi thẳng Mẹ: 'Anh phụ dọn dẹp xong rồi, cho anh giải trí 20 phút nhé!'",
+          "costMinutes": 45,
+          "requiresMinTrust": 60,
+          "effects": { "ba.them_game": -30, "ba.kien_nhan": 12, "shared.niem_tin_me": 3, "shared.gan_ket": 2 },
+          "diaryAuthor": "anh",
+          "diaryLine": "Thấy Ba xin phép Mẹ đàng hoàng rồi mới mở máy chơi đúng giờ hẹn, con cũng nể."
+        },
+        {
+          "method": "choi_len",
+          "label": "Khép hờ cửa phòng ngủ, tắt tiếng mở một ván chớp nhoáng!",
+          "costMinutes": 45,
+          "triggersSneakCheck": true,
+          "effects": { "ba.them_game": -22, "ba.kien_nhan": 3, "shared.niem_tin_me": -5, "anh.tien_bo": -4 },
+          "caughtEffects": { "ba.them_game": -5, "ba.kien_nhan": -14, "shared.niem_tin_me": -18, "shared.gan_ket": -8 },
+          "diaryAuthor": "ut",
+          "diaryLine": "Con thấy Ba trốn sau cánh cửa bấm điện thoại nhanh ơi là nhanh, lúc Mẹ mở cửa mặt Ba đỏ lựng!"
+        },
+        {
+          "method": "lam_cung",
+          "label": "Cất điện thoại vào túi, gọi hai con ra sân vận động cho quên cơn thèm game.",
+          "costMinutes": 55,
+          "effects": { "ba.them_game": -14, "anh.vui": 10, "ut.vui": 12, "shared.gan_ket": 5, "ba.kien_nhan": -6 },
+          "diaryAuthor": "ut",
+          "diaryLine": "Ba cất điện thoại đi rồi rủ hai đứa con ra sân đá bóng vui ơi là vui."
+        }
+      ]
+    },
+    {
+      "id": "d1_toi_me_nho_chuan_bi_com",
+      "dayRange": [1, 3],
+      "allowedPhases": ["toi"],
+      "room": "bep",
+      "character": "me",
+      "condition": { "target": "shared", "stat": "niem_tin_me", "op": ">=", "value": 0 },
+      "title": "Mẹ bận xử lý nốt việc cơ quan, nhờ Ba lo bữa tối",
+      "prompt": "Mẹ vừa gấp sổ sách vừa dặn: 'Anh vào bếp chọn món đủ chất cho hai con giúp em nhé, đừng cho tụi nhỏ ăn qua loa.'",
+      "choices": [
+        {
+          "method": "lam_cung",
+          "label": "Vào bếp trổ tài nấu mâm cơm đủ 4 nhóm chất (mở Mini-game nấu mâm cơm).",
+          "costMinutes": 75,
+          "launchesMiniGame": "nau_mam_com",
+          "effects": { "anh.no": 35, "ut.no": 35, "anh.vui": 5, "ut.vui": 5, "shared.gan_ket": 3, "shared.niem_tin_me": 5, "ba.kien_nhan": -4 },
+          "diaryAuthor": "anh",
+          "diaryLine": "Tối nay Ba tự tay lên thực đơn đủ cơm, đạm, rau với canh nóng hổi, Mẹ khen tấm tắc."
+        },
+        {
+          "method": "thoa_thuan",
+          "label": "Gọi {anh} vào nhặt rau phụ Ba, xong bữa tối Ba thưởng giờ chơi ngoài sân.",
+          "costMinutes": 65,
+          "createsPromiseTag": "choi_cung_con",
+          "effects": { "anh.no": 28, "ut.no": 28, "anh.tien_bo": 4, "shared.gan_ket": 4, "shared.niem_tin_me": 4, "ba.kien_nhan": -6 },
+          "diaryAuthor": "anh",
+          "diaryLine": "Hai cha con vừa nhặt rau vừa tán chuyện trong bếp, Ba còn hứa ăn xong ra sân chơi."
+        },
+        {
+          "method": "nhuong_bo",
+          "label": "Úp tạm mì gói nhanh cho hai đứa ăn để đỡ mất công dọn bếp.",
+          "costMinutes": 25,
+          "effects": { "anh.no": 16, "ut.no": 16, "anh.vui": 6, "ut.vui": 6, "shared.niem_tin_me": -10, "ba.kien_nhan": -1 },
+          "diaryAuthor": "ut",
+          "diaryLine": "Tối nay Ba nấu mì gói nên không phải ăn rau, nhưng Mẹ về nhìn nồi mì không vui lắm."
+        }
+      ]
+    },
+    {
+      "id": "d1_dem_ut_khong_chiu_ngu",
+      "dayRange": [1, 3],
+      "allowedPhases": ["dem"],
+      "room": "phong_ngu",
+      "character": "ut",
+      "condition": { "target": "ut", "stat": "vui", "op": ">=", "value": 0 },
+      "title": "{ut} ôm gối nhảy tưng tưng trên giường không chịu ngủ",
+      "prompt": "Đã tới giờ tắt đèn nhưng {ut} vẫn ríu rít đòi Ba kể chuyện siêu nhân rồi mới chịu nằm xuống.",
+      "choices": [
+        {
+          "method": "ra_lenh",
+          "label": "Nằm xuống nhắm mắt ngay! Muộn lắm rồi không chuyện trò gì nữa!",
+          "costMinutes": 20,
+          "effects": { "ut.tinh_tao": 6, "ut.vui": -12, "shared.gan_ket": -6, "ba.kien_nhan": -6 },
+          "diaryAuthor": "ut",
+          "diaryLine": "Ba tắt phụt đèn rồi mắng làm con nằm trùm chăn mãi mới ngủ được."
+        },
+        {
+          "method": "giai_thich",
+          "label": "Mình ngủ đúng giờ để sáng mai có sức dậy sớm ra sân đón nắng nhé.",
+          "costMinutes": 40,
+          "effects": { "ut.tinh_tao": 12, "ut.vui": 2, "shared.gan_ket": 3, "ba.kien_nhan": -8 },
+          "diaryAuthor": "ut",
+          "diaryLine": "Ba vỗ lưng bảo ngủ sớm mai mới cao lớn nên con ngoan ngoãn nhắm mắt."
+        },
+        {
+          "method": "lam_cung",
+          "label": "Nằm đắp chăn ngay ngắn đi, Ba kể đúng một chuyện ngắn 5 phút rồi ngủ nhé.",
+          "costMinutes": 55,
+          "effects": { "ut.tinh_tao": 16, "ut.vui": 10, "shared.gan_ket": 5, "shared.niem_tin_me": 3, "ba.kien_nhan": -10 },
+          "diaryAuthor": "ut",
+          "diaryLine": "Ba giả giọng chú gấu kể chuyện buồn cười lắm, con ngủ lúc nào không biết luôn."
+        },
+        {
+          "method": "nhuong_bo",
+          "label": "Thôi cho con nghịch đồ chơi thêm một lúc nữa miễn đừng làm ồn.",
+          "costMinutes": 20,
+          "effects": { "ut.tinh_tao": -8, "ut.vui": 8, "ut.tien_bo": -4, "shared.niem_tin_me": -8, "ba.kien_nhan": -2 },
+          "diaryAuthor": "ut",
+          "diaryLine": "Ba cho con thức khuya xếp hình tiếp, sáng hôm sau mắt con cứ díp lại."
+        }
+      ]
+    },
+    {
+      "id": "d2_sang_ut_suyt_lo_mieng_mach_me",
+      "dayRange": [2, 3],
+      "allowedPhases": ["sang", "chieu"],
+      "room": "san",
+      "character": "ut",
+      "condition": { "target": "ba", "stat": "them_game", "op": ">=", "value": 35 },
+      "title": "{ut} bi bô khoe với Mẹ chuyện chiếc điện thoại của Ba",
+      "prompt": "Đang tưới cây ngoài sân, {ut} bỗng quay sang Mẹ: 'Mẹ ơi hôm qua con thấy máy của Ba có hình con rồng phun lửa đẹp lắm!'",
+      "choices": [
+        {
+          "method": "giai_thich",
+          "label": "Thú thật nhẹ nhàng với Mẹ: 'Hôm qua anh mở xem thử một chút, nay anh tự giác xin phép.'",
+          "costMinutes": 35,
+          "effects": { "shared.niem_tin_me": 4, "shared.gan_ket": 4, "ba.kien_nhan": -6 },
+          "diaryAuthor": "anh",
+          "diaryLine": "Ba dám nhận thẳng với Mẹ trước mặt hai đứa con chứ không chối quanh, điểm 10 cho Ba."
+        },
+        {
+          "method": "thoa_thuan",
+          "label": "Thỏa thuận cùng Mẹ và hai con khung giờ giải trí chung buổi tối sau khi xong bài.",
+          "costMinutes": 40,
+          "createsPromiseTag": "choi_cung_con",
+          "effects": { "shared.niem_tin_me": 5, "shared.gan_ket": 5, "anh.vui": 6, "ut.vui": 6, "ba.kien_nhan": -6 },
+          "diaryAuthor": "anh",
+          "diaryLine": "Cả nhà bắt đầu bàn chuyện đặt giờ giải trí công bằng cho cả người lớn lẫn trẻ con."
+        },
+        {
+          "method": "ra_lenh",
+          "label": "Gắt át lời {ut}: 'Trẻ con biết gì mà nói leo, vào nhà rửa tay mau!'",
+          "costMinutes": 20,
+          "effects": { "ut.vui": -14, "shared.gan_ket": -8, "shared.niem_tin_me": -10, "ba.kien_nhan": -6 },
+          "diaryAuthor": "ut",
+          "diaryLine": "Con chỉ khen con rồng đẹp thôi mà tự dưng Ba mắng con, Mẹ nhìn Ba nghi lắm."
+        }
+      ]
+    },
+    {
+      "id": "d2_chieu_anh_so_bi_ba_cung_choi_game",
+      "dayRange": [2, 3],
+      "allowedPhases": ["chieu", "toi"],
+      "room": "goc_hoc",
+      "character": "anh",
+      "condition": { "target": "anh", "stat": "vui", "op": "<=", "value": 65 },
+      "title": "{anh} lý lẽ: 'Sao Ba được cầm điện thoại mà con lại bị cấm?'",
+      "prompt": "{anh} gấp vở lại, nhìn thẳng vào Ba: 'Con ôn thi cả buổi mệt phờ, Ba cũng thích chơi game mà sao lúc nào cũng chỉ siết giờ của con?'",
+      "choices": [
+        {
+          "method": "ra_lenh",
+          "label": "Ba là người lớn khác, con đang tuổi thi cử không được cãi lý!",
+          "costMinutes": 20,
+          "effects": { "anh.vui": -15, "anh.tien_bo": 4, "shared.gan_ket": -10, "ba.kien_nhan": -8 },
+          "diaryAuthor": "anh",
+          "diaryLine": "Câu 'người lớn thì khác' nghe bất công thật sự. Con học mà lòng chẳng phục chút nào."
+        },
+        {
+          "method": "giai_thich",
+          "label": "Con nói đúng, Ba cũng đang tập kiểm soát giờ chơi. Cha con mình cùng đặt đồng hồ nhé.",
+          "costMinutes": 45,
+          "effects": { "anh.tien_bo": 12, "anh.vui": 8, "shared.gan_ket": 7, "ba.them_game": -6, "ba.kien_nhan": -8 },
+          "diaryAuthor": "anh",
+          "diaryLine": "Không ngờ Ba chịu nhận lỗi và rủ con cùng bấm giờ học - giờ nghỉ như hai người bạn."
+        },
+        {
+          "method": "thoa_thuan",
+          "label": "Trong 45 phút con làm đề, Ba tuyệt đối cất máy phụ việc nhà; xong hai cha con cùng nghỉ!",
+          "costMinutes": 40,
+          "createsPromiseTag": "choi_cung_con",
+          "effects": { "anh.tien_bo": 14, "anh.vui": 8, "shared.gan_ket": 6, "shared.niem_tin_me": 4, "ba.kien_nhan": -7 },
+          "diaryAuthor": "anh",
+          "diaryLine": "Ba để điện thoại trên bàn phòng khách để làm gương suốt lúc con làm bài, con tập trung hẳn."
+        },
+        {
+          "method": "nhuong_bo",
+          "label": "Thôi được rồi, con cầm máy chơi thêm tiếng nữa đi nhưng đừng để Mẹ thấy.",
+          "costMinutes": 20,
+          "effects": { "anh.vui": 12, "anh.tien_bo": -10, "shared.niem_tin_me": -12, "ba.kien_nhan": -2 },
+          "diaryAuthor": "anh",
+          "diaryLine": "Ba cho con chơi lén giống Ba để con khỏi cãi, nhưng bài ôn thi tối nay đành bỏ dở."
+        }
+      ]
+    },
+    {
+      "id": "d2_toi_hai_anh_em_tranh_goc_san",
+      "dayRange": [2, 3],
+      "allowedPhases": ["chieu", "toi"],
+      "room": "san",
+      "character": "anh",
+      "condition": { "target": "ut", "stat": "vui", "op": ">=", "value": 30 },
+      "title": "{ut} chạy làm đổ đồ mô hình của {anh} ngoài sân",
+      "prompt": "{anh} đang phơi mô hình bài tập kỹ thuật ngoài sân thì {ut} đá bóng văng trúng. Hai đứa chuẩn bị to tiếng.",
+      "choices": [
+        {
+          "method": "ra_lenh",
+          "label": "Cả hai im ngay! Đứa nào về góc đứa nấy không chơi bời gì nữa!",
+          "costMinutes": 20,
+          "effects": { "anh.vui": -10, "ut.vui": -10, "shared.gan_ket": -8, "ba.kien_nhan": -6 },
+          "diaryAuthor": "anh",
+          "diaryLine": "Chưa kịp phân xử đúng sai Ba đã mắng cả hai đứa, mô hình của con vẫn nằm chỏng chơ."
+        },
+        {
+          "method": "giai_thich",
+          "label": "Nhắc {ut} xin lỗi vì đá bóng không nhìn, và khuyên {anh} đặt mô hình lên kệ cao.",
+          "costMinutes": 40,
+          "effects": { "anh.vui": 4, "ut.vui": 4, "ut.tien_bo": 6, "shared.gan_ket": 5, "ba.kien_nhan": -8 },
+          "diaryAuthor": "ut",
+          "diaryLine": "Ba dạy con khoanh tay xin lỗi vì lỡ đá bóng trúng đồ, xong hai đứa lại làm lành."
+        },
+        {
+          "method": "lam_cung",
+          "label": "Ba lấy keo cùng hai đứa gắn lại mô hình, giao {ut} nhiệm vụ giữ chi tiết phụ.",
+          "costMinutes": 60,
+          "fulfillsPromiseTag": "choi_cung_con",
+          "effects": { "anh.vui": 10, "ut.vui": 10, "anh.tien_bo": 6, "ut.tien_bo": 6, "shared.gan_ket": 8, "ba.kien_nhan": -12 },
+          "diaryAuthor": "anh",
+          "diaryLine": "Ba biến vụ hỏng mô hình thành buổi lắp ráp chung của ba cha con, thành phẩm còn đẹp hơn cũ!"
+        }
+      ]
+    },
+    {
+      "id": "d3_sang_me_met_nho_ba_quan_xuyen",
+      "dayRange": [3, 3],
+      "allowedPhases": ["sang"],
+      "room": "bep",
+      "character": "me",
+      "condition": { "target": "shared", "stat": "niem_tin_me", "op": ">=", "value": 0 },
+      "title": "Mẹ đau vai sau mấy ngày bận rộn",
+      "prompt": "Sáng ngày thứ 3, Mẹ xoa vai mỏi mệt: 'Hôm nay em hơi đuối, anh chủ động sắp xếp bữa ăn với giờ học của hai con giúp em nhé.'",
+      "choices": [
+        {
+          "method": "lam_cung",
+          "label": "Đỡ Mẹ ra ghế nghỉ, Ba vào bếp nấu mâm cơm sáng đủ chất cho cả nhà.",
+          "costMinutes": 75,
+          "launchesMiniGame": "nau_mam_com",
+          "effects": { "anh.no": 35, "ut.no": 35, "shared.niem_tin_me": 8, "shared.gan_ket": 5, "ba.kien_nhan": -6 },
+          "diaryAuthor": "anh",
+          "diaryLine": "Sáng nay Mẹ mệt, Ba dậy sớm cân hết bếp núc để Mẹ được nghỉ ngơi."
+        },
+        {
+          "method": "thoa_thuan",
+          "label": "Họp nhanh ba cha con: chia việc dọn bàn cho {ut}, phụ bếp cho {anh} để Mẹ nghỉ.",
+          "costMinutes": 45,
+          "effects": { "anh.no": 24, "ut.no": 24, "anh.tien_bo": 5, "ut.tien_bo": 5, "shared.niem_tin_me": 6, "shared.gan_ket": 6, "ba.kien_nhan": -6 },
+          "diaryAuthor": "ut",
+          "diaryLine": "Ba phong con làm đội trưởng lau bàn giúp Mẹ, Mẹ cười tươi khen ba cha con giỏi."
+        },
+        {
+          "method": "choi_len",
+          "label": "Thấy Mẹ nằm nghỉ không đi tuần, tranh thủ lẻn mở điện thoại làm ván game sáng!",
+          "costMinutes": 45,
+          "triggersSneakCheck": true,
+          "effects": { "ba.them_game": -22, "shared.niem_tin_me": -8, "shared.gan_ket": -5, "anh.tien_bo": -5 },
+          "caughtEffects": { "ba.them_game": -5, "ba.kien_nhan": -14, "shared.niem_tin_me": -22, "shared.gan_ket": -10 },
+          "diaryAuthor": "anh",
+          "diaryLine": "Mẹ đang mệt nằm nghỉ mà Ba vẫn lén bấm game, nhìn Mẹ buồn làm con cũng thấy áy náy."
+        }
+      ]
+    },
+    {
+      "id": "d3_chieu_anh_cang_thang_de_thi_thu",
+      "dayRange": [3, 3],
+      "allowedPhases": ["chieu"],
+      "room": "goc_hoc",
+      "character": "anh",
+      "condition": { "target": "anh", "stat": "tien_bo", "op": ">=", "value": 0 },
+      "title": "{anh} vò đầu vì điểm bài thi thử chưa như ý",
+      "prompt": "{anh} ngồi thẫn thờ trước tờ giấy kiểm tra thử: 'Con sợ thi thật làm không kịp giờ, hay tối nay con thức trắng cày đề hả Ba?'",
+      "choices": [
+        {
+          "method": "ra_lenh",
+          "label": "Điểm thế này là do mải điện thoại! Tối nay ngồi học gấp đôi cho Ba!",
+          "costMinutes": 20,
+          "effects": { "anh.tien_bo": 6, "anh.tinh_tao": -10, "anh.vui": -16, "shared.gan_ket": -10, "ba.kien_nhan": -6 },
+          "diaryAuthor": "anh",
+          "diaryLine": "Đang lo muốn khóc mà Ba chỉ đay nghiến chuyện điện thoại, con thấy ngột ngạt kinh khủng."
+        },
+        {
+          "method": "giai_thich",
+          "label": "Thức trắng làm đầu óc kém tỉnh táo chỉ còn nửa hiệu quả thôi, mình khoanh đúng 2 dạng sai để ôn.",
+          "costMinutes": 45,
+          "effects": { "anh.tien_bo": 14, "anh.tinh_tao": 4, "anh.vui": 6, "shared.gan_ket": 6, "ba.kien_nhan": -8 },
+          "diaryAuthor": "anh",
+          "diaryLine": "Ba chỉ cho con thấy thức khuya chỉ làm đầu óc đờ đẫn, học ít mà đúng trọng tâm hiệu quả hơn nhiều."
+        },
+        {
+          "method": "xin_phep",
+          "label": "Xin Mẹ cho hai cha con nghỉ giải lao 30 phút chơi cờ/điện tử nhẹ để xả căng thẳng rồi ôn tiếp.",
+          "costMinutes": 50,
+          "requiresMinTrust": 60,
+          "effects": { "anh.vui": 14, "anh.tinh_tao": 6, "anh.tien_bo": 10, "ba.them_game": -20, "shared.niem_tin_me": 4, "shared.gan_ket": 7, "ba.kien_nhan": 6 },
+          "diaryAuthor": "anh",
+          "diaryLine": "Ba xin Mẹ cho hai cha con giải lao 30 phút đàng hoàng. Mẹ gật đầu luôn vì thấy chơi đúng lúc giúp học tốt hơn!"
+        }
+      ]
+    },
+    {
+      "id": "d3_toi_hop_gia_dinh_gio_choi_gio_hoc",
+      "dayRange": [3, 3],
+      "allowedPhases": ["toi", "dem"],
+      "room": "san",
+      "character": "me",
+      "condition": { "target": "shared", "stat": "gan_ket", "op": ">=", "value": 0 },
+      "title": "Buổi tối hóng mát ngoài sân của cả gia đình",
+      "prompt": "Sau 3 ngày đầu va chạm đủ chuyện ăn - học - ngủ - chơi lén, Mẹ pha ấm trà nhìn ba cha con: 'Nhà mình tính sao chuyện điện thoại với giờ học đây?'",
+      "choices": [
+        {
+          "method": "thoa_thuan",
+          "label": "Đề xuất bản giao kèo thử nghiệm: xong bài và việc nhà, cả Ba lẫn hai con đều có 30 phút giải trí công khai.",
+          "costMinutes": 45,
+          "effects": { "anh.vui": 10, "ut.vui": 10, "shared.gan_ket": 8, "shared.niem_tin_me": 8, "ba.them_game": -15, "ba.kien_nhan": 5 },
+          "diaryAuthor": "anh",
+          "diaryLine": "Lần đầu tiên nhà mình có giờ chơi công khai cho cả Ba lẫn hai đứa con. Chơi không còn là kẻ thù của học nữa!"
+        },
+        {
+          "method": "xin_phep",
+          "label": "Ba tự nhận phần làm gương trước Mẹ: 'Từ mai anh muốn chơi game sẽ hỏi trước và canh giờ chuẩn.'",
+          "costMinutes": 40,
+          "requiresMinTrust": 60,
+          "effects": { "shared.niem_tin_me": 10, "shared.gan_ket": 6, "anh.tien_bo": 6, "ba.them_game": -15, "ba.kien_nhan": 6 },
+          "diaryAuthor": "ut",
+          "diaryLine": "Mẹ vỗ tay khen Ba ngoan nhất nhà, cả nhà ngoài sân cười vang cả xóm!"
+        },
+        {
+          "method": "ra_lenh",
+          "label": "Tuyên bố cấm tiệt điện thoại với hai con, còn máy của Ba thì... tính sau!",
+          "costMinutes": 20,
+          "effects": { "anh.vui": -14, "ut.vui": -8, "shared.gan_ket": -10, "shared.niem_tin_me": -10, "ba.kien_nhan": -4 },
+          "diaryAuthor": "anh",
+          "diaryLine": "Ba cấm tụi con nhưng lại chừa phần của Ba ra, ngay cả Mẹ cũng lắc đầu không đồng tình."
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
-  "_ghi_chu": "DAY LA DU LIEU MAU DE DOI CHIEU CAU TRUC, CHUA PHAI DU LIEU CHINH THUC.",
-  "schemaVersion": 1,
+  "_ghi_chu": "DAY LA TEP MAU DOI CHIEU CAU TRUC (SCHEMA V2). TEP CHINH THUC NAM TAI Assets/StreamingAssets/situations.json.",
+  "schemaVersion": 2,
   "allowedMethods": [
     "ra_lenh",
     "giai_thich",
@@ -10,101 +10,35 @@
     "choi_len",
     "xin_phep"
   ],
+  "allowedRooms": ["bep", "phong_ngu", "goc_hoc", "san"],
+  "allowedPhases": ["sang", "chieu", "toi", "dem"],
+  "allowedCharacters": ["ba", "me", "anh", "ut"],
   "situations": [
     {
-      "id": "mau_ut_ken_an",
+      "id": "mau_d1_sang_ut_ken_an",
       "dayRange": [1, 3],
       "allowedPhases": ["sang", "toi"],
       "room": "bep",
       "character": "ut",
-      "condition": { "target": "ut", "stat": "no", "op": "<", "value": 60 },
-      "title": "Út không chịu ăn rau",
-      "prompt": "Út đẩy bát cơm ra xa, mải nghịch thìa.",
+      "condition": { "target": "ut", "stat": "no", "op": "<=", "value": 75 },
+      "title": "{ut} đẩy đĩa rau ra xa",
+      "prompt": "{ut} cầm thìa gõ leng keng vào bát, lắc đầu không ăn cà rốt.",
       "choices": [
         {
           "method": "ra_lenh",
-          "label": "Ăn nhanh lên không Ba dọn đấy!",
-          "effects": {
-            "ut.no": 15,
-            "ut.vui": -15,
-            "ba.kien_nhan": -10,
-            "shared.gan_ket": -5
-          },
-          "diaryLine": "Hôm nay Ba hơi gắt lúc nhắc mình ăn cơm."
-        },
-        {
-          "method": "giai_thich",
-          "label": "Ăn rau giúp bụng khỏe để chạy nhảy ở sân nhé.",
-          "effects": {
-            "ut.no": 20,
-            "ut.vui": 5,
-            "ba.kien_nhan": -5,
-            "shared.gan_ket": 5
-          },
-          "diaryLine": "Ba giải thích vì sao cần ăn rau."
+          "label": "Ngồi ngay ngắn ăn hết rau ngay!",
+          "costMinutes": 20,
+          "effects": { "ut.no": 12, "ut.vui": -12, "shared.gan_ket": -6, "ba.kien_nhan": -6 },
+          "diaryAuthor": "ut",
+          "diaryLine": "Lúc ăn cơm Ba quát làm con sợ."
         },
         {
           "method": "lam_cung",
-          "label": "Ba con mình thi xem ai ăn hết miếng cà rốt trước!",
-          "effects": {
-            "ut.no": 25,
-            "ut.vui": 15,
-            "ba.kien_nhan": -5,
-            "shared.gan_ket": 10
-          },
-          "diaryLine": "Ba ăn thi cùng mình, vui lắm!"
-        },
-        {
-          "method": "nhuong_bo",
-          "label": "Thôi hôm nay bỏ đĩa rau, ăn nốt thịt nhé.",
-          "effects": {
-            "ut.no": 10,
-            "ut.vui": 10,
-            "shared.niem_tin_me": -5
-          },
-          "diaryLine": "Ba cho mình bỏ qua đĩa rau."
-        }
-      ]
-    },
-    {
-      "id": "mau_anh_dien_thoai_hoc",
-      "dayRange": [1, 3],
-      "allowedPhases": ["chieu", "toi"],
-      "room": "goc_hoc",
-      "character": "anh",
-      "condition": { "target": "anh", "stat": "tinh_tao", "op": ">=", "value": 30 },
-      "title": "Con đầu mải xem điện thoại trước giờ ôn thi",
-      "prompt": "Con đầu vẫn cầm điện thoại dù sách vở đã mở sẵn.",
-      "choices": [
-        {
-          "method": "thoa_thuan",
-          "label": "Xong 2 bài tập thì được dùng điện thoại 15 phút.",
-          "effects": {
-            "anh.tien_bo": 15,
-            "anh.vui": 5,
-            "shared.gan_ket": 10
-          },
-          "diaryLine": "Ba thỏa thuận giờ học và giờ chơi rõ ràng."
-        },
-        {
-          "method": "choi_len",
-          "label": "Thôi để Ba mở game chung một ván nhanh trước khi Mẹ vào.",
-          "effects": {
-            "anh.vui": 15,
-            "ba.them_game": -15,
-            "shared.niem_tin_me": -10
-          },
-          "diaryLine": "Ba rủ mình chơi lén một ván trước giờ học."
-        },
-        {
-          "method": "xin_phep",
-          "label": "Ba xin Mẹ cho cả nhà nghỉ ngơi 15 phút rồi học tiếp.",
-          "effects": {
-            "anh.tinh_tao": 10,
-            "anh.vui": 10,
-            "shared.niem_tin_me": 5
-          },
-          "diaryLine": "Ba hỏi ý Mẹ đàng hoàng để mình được nghỉ chút."
+          "label": "Ba con mình thi xem ai nhai giòn miếng cà rốt xong trước nào!",
+          "costMinutes": 60,
+          "effects": { "ut.no": 18, "ut.vui": 10, "shared.gan_ket": 5, "ba.kien_nhan": -12 },
+          "diaryAuthor": "ut",
+          "diaryLine": "Hôm nay con với Ba thi nhai cà rốt rôm rốp, vui lắm!"
         }
       ]
     }

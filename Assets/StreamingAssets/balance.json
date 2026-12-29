@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 2,
+  "timeSettings": {
+    "realMinutesPerDay": 10,
+    "seasonTotalDays": 14,
+    "prototypeDays": 3,
+    "phases": [
+      { "id": "sang", "label": "Sáng", "ratio": 0.25, "gameHours": 3, "budgetMinutes": 180 },
+      { "id": "chieu", "label": "Chiều", "ratio": 0.25, "gameHours": 4, "budgetMinutes": 240 },
+      { "id": "toi", "label": "Tối", "ratio": 0.30, "gameHours": 3, "budgetMinutes": 180 },
+      { "id": "dem", "label": "Đêm", "ratio": 0.20, "gameHours": 2, "budgetMinutes": 120 }
+    ]
+  },
+  "characters": {
+    "ba": { "displayName": "Ba", "age": 40, "gender": "nam", "genderEditable": false },
+    "me": { "displayName": "Mẹ", "age": 37, "gender": "nu", "genderEditable": false },
+    "anh": {
+      "displayName": "Con đầu",
+      "age": 14,
+      "gender": "chua_chot",
+      "genderEditable": true,
+      "roleTitles": { "nam": "Anh hai", "nu": "Chị hai", "chua_chot": "Con đầu" }
+    },
+    "ut": {
+      "displayName": "Út",
+      "age": 6,
+      "gender": "chua_chot",
+      "genderEditable": true,
+      "roleTitles": { "nam": "Bé út", "nu": "Bé út", "chua_chot": "Út" }
+    }
+  },
+  "initialStats": {
+    "anh": { "no": 65, "tinh_tao": 75, "tien_bo": 45, "vui": 55 },
+    "ut":  { "no": 60, "tinh_tao": 80, "tien_bo": 45, "vui": 70 },
+    "shared": { "gan_ket": 55, "niem_tin_me": 65 },
+    "ba": { "kien_nhan": 70, "them_game": 45 }
+  },
+  "hourlyDrift": {
+    "sang": {
+      "anh": { "no": -6, "tinh_tao": -3, "tien_bo": 0, "vui": -2 },
+      "ut":  { "no": -7, "tinh_tao": -3, "tien_bo": 0, "vui": -2 },
+      "ba":  { "kien_nhan": -1, "them_game": 4 }
+    },
+    "chieu": {
+      "anh": { "no": -6, "tinh_tao": -5, "tien_bo": 0, "vui": -3 },
+      "ut":  { "no": -7, "tinh_tao": -5, "tien_bo": 0, "vui": -2 },
+      "ba":  { "kien_nhan": -1, "them_game": 5 }
+    },
+    "toi": {
+      "anh": { "no": -5, "tinh_tao": -5, "tien_bo": 0, "vui": -2 },
+      "ut":  { "no": -6, "tinh_tao": -6, "tien_bo": 0, "vui": -2 },
+      "ba":  { "kien_nhan": -2, "them_game": 5 }
+    },
+    "dem": {
+      "anh": { "no": -3, "tinh_tao": -6, "tien_bo": 0, "vui": -2 },
+      "ut":  { "no": -3, "tinh_tao": -7, "tien_bo": 0, "vui": -2 },
+      "ba":  { "kien_nhan": -1, "them_game": 4 }
+    }
+  },
+  "overnightRecovery": {
+    "onTimeSleep": {
+      "anh": { "no": -10, "tinh_tao": 45 },
+      "ut":  { "no": -10, "tinh_tao": 45 },
+      "ba":  { "kien_nhan": 35, "them_game": -5 }
+    },
+    "lateSleep": {
+      "anh": { "no": -10, "tinh_tao": 25 },
+      "ut":  { "no": -10, "tinh_tao": 25 },
+      "ba":  { "kien_nhan": 20, "them_game": 0 }
+    }
+  },
+  "statRules": {
+    "minStat": 0,
+    "maxStat": 100,
+    "lowAlertnessThreshold": 30,
+    "lowAlertnessStudyMultiplier": 0.5,
+    "lowFunThreshold": 30,
+    "lowFunExtraTimeMinutes": 20,
+    "lowFunExtraPatienceCost": 6,
+    "lowHungerThreshold": 30,
+    "lowHungerPatienceMultiplier": 1.5,
+    "lowHungerFunPenalty": -5,
+    "neglectedChildEndOfPhaseBondingPenalty": -4,
+    "zeroPatienceForcedMethod": "ra_lenh",
+    "highGameCravingThreshold": 70,
+    "highGameCravingFocusMultiplier": 0.7,
+    "highGameCravingExtraTimeMinutes": 15,
+    "highBondingAutoDisciplineThreshold": 75,
+    "highBondingPatienceDiscount": 3,
+    "highBondingEndOfDayProgressBonus": 4,
+    "askPermissionMinTrust": 60,
+    "brokenPromiseTrustPenalty": -20,
+    "brokenPromiseBondingPenalty": -10,
+    "brokenPromiseChildFunPenalty": -10
+  },
+  "activities": {
+    "bua_nhanh": {
+      "room": "bep",
+      "allowedPhases": ["sang", "chieu"],
+      "costMinutes": 40,
+      "effects": { "anh.no": 22, "ut.no": 22, "ba.kien_nhan": -2 }
+    },
+    "nau_mam_com": {
+      "room": "bep",
+      "allowedPhases": ["sang", "toi"],
+      "costMinutes": 75,
+      "launchesMiniGame": "nau_mam_com",
+      "effects": {
+        "anh.no": 35,
+        "ut.no": 35,
+        "anh.vui": 5,
+        "ut.vui": 5,
+        "shared.gan_ket": 3,
+        "shared.niem_tin_me": 5,
+        "ba.kien_nhan": -4
+      },
+      "incompleteNutritionEffects": {
+        "anh.no": 17,
+        "ut.no": 17,
+        "ba.kien_nhan": -4
+      }
+    },
+    "kem_anh_hoc": {
+      "room": "goc_hoc",
+      "allowedPhases": ["chieu", "toi"],
+      "costMinutes": 60,
+      "effects": { "anh.tien_bo": 12, "anh.tinh_tao": -5, "anh.vui": -4, "ba.kien_nhan": -6 }
+    },
+    "cung_ut_kham_pha": {
+      "room": "goc_hoc",
+      "allowedPhases": ["sang", "chieu", "toi"],
+      "costMinutes": 50,
+      "effects": { "ut.tien_bo": 10, "ut.vui": 8, "ut.tinh_tao": -4, "shared.gan_ket": 3, "ba.kien_nhan": -5 }
+    },
+    "choi_chung_ngoai_san": {
+      "room": "san",
+      "allowedPhases": ["sang", "chieu", "toi"],
+      "costMinutes": 50,
+      "fulfillsPromiseTag": "choi_cung_con",
+      "effects": {
+        "anh.vui": 14,
+        "ut.vui": 14,
+        "anh.no": -4,
+        "ut.no": -4,
+        "shared.gan_ket": 4,
+        "ba.kien_nhan": 6,
+        "ba.them_game": -8
+      }
+    },
+    "do_con_ngu": {
+      "room": "phong_ngu",
+      "allowedPhases": ["chieu", "dem"],
+      "costMinutes": 45,
+      "effects": { "anh.tinh_tao": 12, "ut.tinh_tao": 16, "shared.niem_tin_me": 2, "ba.kien_nhan": -3 }
+    },
+    "phu_viec_nha": {
+      "room": "bep",
+      "allowedPhases": ["sang", "chieu", "toi"],
+      "costMinutes": 45,
+      "effects": { "shared.niem_tin_me": 6, "ba.kien_nhan": -4 }
+    }
+  },
+  "handlingMethods": {
+    "ra_lenh": {
+      "costMinutes": 20,
+      "patienceCost": 6,
+      "availableAtZeroPatience": true,
+      "goalMultiplier": 0.85,
+      "defaultEffects": { "target.vui": -12, "shared.gan_ket": -6 }
+    },
+    "giai_thich": {
+      "costMinutes": 40,
+      "patienceCost": 8,
+      "availableAtZeroPatience": false,
+      "goalMultiplier": 1.0,
+      "defaultEffects": { "target.vui": 2, "shared.gan_ket": 3 }
+    },
+    "thoa_thuan": {
+      "costMinutes": 35,
+      "patienceCost": 6,
+      "availableAtZeroPatience": false,
+      "createsPromise": true,
+      "goalMultiplier": 1.1,
+      "defaultEffects": { "target.vui": 6, "shared.gan_ket": 3 }
+    },
+    "lam_cung": {
+      "costMinutes": 60,
+      "patienceCost": 12,
+      "availableAtZeroPatience": false,
+      "goalMultiplier": 1.25,
+      "defaultEffects": { "target.vui": 10, "shared.gan_ket": 5 }
+    },
+    "nhuong_bo": {
+      "costMinutes": 20,
+      "patienceCost": 2,
+      "availableAtZeroPatience": false,
+      "goalMultiplier": 0.2,
+      "defaultEffects": { "target.vui": 8, "target.tien_bo": -5, "shared.niem_tin_me": -8 }
+    },
+    "choi_len": {
+      "costMinutes": 45,
+      "patienceCost": -3,
+      "availableAtZeroPatience": false,
+      "baseCatchProbability": 0.45,
+      "nearMomCatchProbability": 0.65,
+      "uncaughtEffects": { "ba.them_game": -22, "shared.niem_tin_me": -5, "anh.tien_bo": -4 },
+      "caughtEffects": { "ba.them_game": -5, "ba.kien_nhan": -14, "shared.niem_tin_me": -18, "shared.gan_ket": -8 }
+    },
+    "xin_phep": {
+      "costMinutes": 45,
+      "patienceCost": -12,
+      "availableAtZeroPatience": false,
+      "requiresMinTrust": 60,
+      "defaultEffects": { "ba.them_game": -30, "shared.niem_tin_me": 3, "shared.gan_ket": 2 }
+    }
+  },
+  "momPatrol": {
+    "walkSpeed": 2.2,
+    "visionRange": 6.0,
+    "visionAngleDeg": 70,
+    "footstepWarningRadius": 9.0,
+    "patrolRouteRooms": ["bep", "goc_hoc", "phong_ngu", "san"],
+    "roomPauseSeconds": 8.0,
+    "caughtTrustPenalty": -18
+  },
+  "miniGames": {
+    "nau_mam_com": {
+      "selectionRule": "chon_du_nhom_chat_khong_canh_lua_khong_bam_nhip",
+      "requiredNutritionGroups": ["tinh_bot", "dam", "rau_cu", "canh"],
+      "minSlots": 4,
+      "maxSlots": 5,
+      "ingredients": [
+        { "id": "com_trang", "label": "Cơm trắng", "group": "tinh_bot" },
+        { "id": "bun_tuoi", "label": "Bún tươi", "group": "tinh_bot" },
+        { "id": "khoai_lang", "label": "Khoai lang hấp", "group": "tinh_bot" },
+        { "id": "trung_chien", "label": "Trứng chiên hành", "group": "dam" },
+        { "id": "ca_kho", "label": "Cá kho tộ", "group": "dam" },
+        { "id": "dau_phu_sot", "label": "Đậu phụ sốt cà", "group": "dam" },
+        { "id": "rau_muong_luoc", "label": "Rau muống luộc", "group": "rau_cu" },
+        { "id": "ca_rot_xao", "label": "Cà rốt xào bắp non", "group": "rau_cu" },
+        { "id": "bong_cai_xanh", "label": "Bông cải xanh hấp", "group": "rau_cu" },
+        { "id": "canh_bi_do", "label": "Canh bí đỏ thịt bằm", "group": "canh" },
+        { "id": "canh_rau_ngot", "label": "Canh rau ngót", "group": "canh" },
+        { "id": "canh_chua_ca", "label": "Canh chua cá lóc", "group": "canh" }
+      ]
+    }
+  }
+}
