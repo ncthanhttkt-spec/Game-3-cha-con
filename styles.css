@@ -307,6 +307,12 @@ summary:focus-visible {
   border-color: var(--border-strong);
 }
 
+.icon-btn[aria-pressed='true'] {
+  background: var(--leaf-soft);
+  border-color: var(--leaf);
+  color: var(--leaf-dark);
+}
+
 .icon-btn.has-badge::after {
   content: '';
   position: absolute;

@@ -1,0 +1,80 @@
+{
+  "version": "1.1-mobile",
+  "unit": "meter",
+  "up": "Y",
+  "front": "+Z",
+  "models": [
+    {
+      "id": "ba",
+      "displayName": "Ba Rô",
+      "filename": "ba.glb",
+      "heightM": 1.78,
+      "vertices": 3711,
+      "triangles": 6756,
+      "materials": 1,
+      "primitives": 1,
+      "joints": 16,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Happy",
+        "Talk"
+      ],
+      "bytes": 284168
+    },
+    {
+      "id": "me",
+      "displayName": "Mẹ Nhi",
+      "filename": "me.glb",
+      "heightM": 1.655,
+      "vertices": 3964,
+      "triangles": 7228,
+      "materials": 1,
+      "primitives": 1,
+      "joints": 16,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Happy",
+        "Talk"
+      ],
+      "bytes": 302116
+    },
+    {
+      "id": "anh",
+      "displayName": "Cu Game",
+      "filename": "anh.glb",
+      "heightM": 1.51,
+      "vertices": 3748,
+      "triangles": 6754,
+      "materials": 1,
+      "primitives": 1,
+      "joints": 16,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Happy",
+        "Talk"
+      ],
+      "bytes": 286384
+    },
+    {
+      "id": "ut",
+      "displayName": "Tony",
+      "filename": "ut.glb",
+      "heightM": 1.157,
+      "vertices": 3868,
+      "triangles": 6974,
+      "materials": 1,
+      "primitives": 1,
+      "joints": 16,
+      "clips": [
+        "Idle",
+        "Walk",
+        "Happy",
+        "Talk"
+      ],
+      "bytes": 294812
+    }
+  ]
+}

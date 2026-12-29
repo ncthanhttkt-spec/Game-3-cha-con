@@ -4,10 +4,10 @@ import { createHouseTextures } from '../Art/proceduralTextures.js';
 import { bakeColoredGeometry, mergeColoredParts } from '../Art/geometryBatcher.js';
 
 const PHASE_LIGHTING = {
-  sang:  { sky: 0xd0e1c4, hemiSky: 0xfff8eb, hemiGround: 0xc2ab87, hemiInt: 0.94, sun: 0xfff0cc, sunInt: 1.12, sunPos: [11, 17, 10], lampsOn: false, interiorFill: 0.0 },
-  chieu: { sky: 0xead8be, hemiSky: 0xffebd1, hemiGround: 0xb79672, hemiInt: 0.88, sun: 0xffc67d, sunInt: 1.22, sunPos: [-12, 13, 10], lampsOn: false, interiorFill: 0.0 },
-  toi:   { sky: 0x2e3952, hemiSky: 0x9eb2d9, hemiGround: 0x4b4238, hemiInt: 0.58, sun: 0x8ea7e0, sunInt: 0.42, sunPos: [-8, 12, -9], lampsOn: true, interiorFill: 1.2 },
-  dem:   { sky: 0x1b243b, hemiSky: 0x7a90bd, hemiGround: 0x36302a, hemiInt: 0.46, sun: 0x627ab5, sunInt: 0.28, sunPos: [-6, 14, -10], lampsOn: true, interiorFill: 0.88 }
+  sang:  { sky: 0xd6e6cb, hemiSky: 0xfffdf6, hemiGround: 0xd6c1a0, hemiInt: 1.15, sun: 0xfff4da, sunInt: 1.18, sunPos: [10.5, 16.5, 10.5], fill: 0xfff6ea, fillInt: 0.42, lampsOn: false, interiorFill: 0.0 },
+  chieu: { sky: 0xeedcc2, hemiSky: 0xfff0d9, hemiGround: 0xc9a985, hemiInt: 1.06, sun: 0xffcf91, sunInt: 1.24, sunPos: [-11.5, 13.5, 10.5], fill: 0xffe8cb, fillInt: 0.36, lampsOn: false, interiorFill: 0.0 },
+  toi:   { sky: 0x33415d, hemiSky: 0xb0c2e6, hemiGround: 0x5c5043, hemiInt: 0.72, sun: 0xa2b9eb, sunInt: 0.48, sunPos: [-8, 12, -9], fill: 0xffd39b, fillInt: 0.24, lampsOn: true, interiorFill: 1.55 },
+  dem:   { sky: 0x202b46, hemiSky: 0x8ea4cf, hemiGround: 0x453d34, hemiInt: 0.56, sun: 0x768fc9, sunInt: 0.34, sunPos: [-6, 14, -10], fill: 0xffcc88, fillInt: 0.16, lampsOn: true, interiorFill: 1.12 }
 };
 
 const PAL = {
@@ -52,6 +52,14 @@ export class HouseScene3D {
     this.camera = new THREE.PerspectiveCamera(35, 16 / 9, 0.5, 95);
     this.cameraOffset = new THREE.Vector3(12.2, 16.5, 16.6);
     this.cameraLookTarget = new THREE.Vector3(0.0, 0.45, 0.6);
+    this.cameraViewMode = 'overview';
+    this.cameraZoomBlend = 0; // 0 = overview, 1 = closeup
+    this.cameraZoomStart = 0;
+    this.cameraZoomTarget = 0;
+    this.cameraZoomElapsed = 1;
+    this.cameraZoomDuration = 0.34;
+    this.effectiveOverviewOffset = this.cameraOffset.clone();
+    this.effectiveCloseupOffset = this.cameraOffset.clone().multiplyScalar(0.56);
     this.camera.position.copy(this.cameraOffset);
     this.camera.lookAt(this.cameraLookTarget);
 
@@ -60,6 +68,9 @@ export class HouseScene3D {
       antialias: !midRangeMode,
       powerPreference: 'high-performance'
     });
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.05;
     this.applyQualityMode(midRangeMode);
 
     this.textures = createHouseTextures();
@@ -92,29 +103,60 @@ export class HouseScene3D {
     // Fit an toàn toàn bộ 4 phòng + sân + ghế + nhân vật trên cả 1280×720, 844×390, 736×414, 640×360
     const isShortPhone = h <= 430;
     const zoomScale = isShortPhone ? 1.18 : this.camera.aspect < 1.5 ? 1.2 : 1.06;
-    this.effectiveOffset = this.cameraOffset.clone().multiplyScalar(zoomScale);
+    this.effectiveOverviewOffset = this.cameraOffset.clone().multiplyScalar(zoomScale);
+    // Cận cảnh giữ nguyên góc chéo từ trên, zoom ~1.78× (không cắt đầu nhân vật hoặc che HUD)
+    const closeupScale = isShortPhone ? 0.69 : 0.60;
+    this.effectiveCloseupOffset = this.cameraOffset.clone().multiplyScalar(closeupScale);
+    this.effectiveOffset = this.effectiveOverviewOffset;
     this.baseLookOffsetZ = isShortPhone ? 0.55 : 0.35;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
   }
 
+  getCameraViewMode() {
+    return this.cameraViewMode;
+  }
+
+  setCameraViewMode(mode) {
+    const next = mode === 'closeup' ? 'closeup' : 'overview';
+    if (next === this.cameraViewMode) return;
+    this.cameraViewMode = next;
+    this.cameraZoomStart = this.cameraZoomBlend;
+    this.cameraZoomTarget = next === 'closeup' ? 1 : 0;
+    this.cameraZoomElapsed = 0;
+  }
+
+  toggleCameraViewMode() {
+    const next = this.cameraViewMode === 'overview' ? 'closeup' : 'overview';
+    this.setCameraViewMode(next);
+    return next;
+  }
+
   _setupLights() {
-    this.hemiLight = new THREE.HemisphereLight(0xfff8eb, 0xc2ab87, 0.94);
+    this.hemiLight = new THREE.HemisphereLight(0xfffdf6, 0xd6c1a0, 1.15);
     this.scene.add(this.hemiLight);
 
-    this.sunLight = new THREE.DirectionalLight(0xfff0cc, 1.12);
-    this.sunLight.position.set(11, 17, 10);
+    this.sunLight = new THREE.DirectionalLight(0xfff4da, 1.18);
+    this.sunLight.position.set(10.5, 16.5, 10.5);
     this.sunLight.castShadow = true;
     this.sunLight.shadow.mapSize.set(512, 512);
     this.sunLight.shadow.camera.near = 2;
-    this.sunLight.shadow.camera.far = 42;
-    this.sunLight.shadow.bias = -0.0008;
-    const d = 11.5;
+    this.sunLight.shadow.camera.far = 40;
+    // Khử triệt để shadow acne (sọc đen trên áo quần) với normalBias hợp lý theo cỡ texel ~4cm
+    this.sunLight.shadow.bias = -0.00025;
+    this.sunLight.shadow.normalBias = 0.06;
+    this.sunLight.shadow.radius = 2.0;
+    const d = 10.2;
     this.sunLight.shadow.camera.left = -d;
     this.sunLight.shadow.camera.right = d;
     this.sunLight.shadow.camera.top = d;
     this.sunLight.shadow.camera.bottom = -d;
     this.scene.add(this.sunLight);
+
+    // Đèn bù mềm không đổ bóng (0 draw call) giúp gương mặt & áo sáng sạch ở mọi góc xoay
+    this.fillLight = new THREE.DirectionalLight(0xfff6ea, 0.42);
+    this.fillLight.position.set(-10, 9, 13);
+    this.scene.add(this.fillLight);
 
     this.eveningFillLight = new THREE.PointLight(0xffcf88, 0, 26, 1.2);
     this.eveningFillLight.position.set(-1.5, 4.2, -1.0);
@@ -130,10 +172,14 @@ export class HouseScene3D {
     this.sunLight.color.setHex(cfg.sun);
     this.sunLight.intensity = cfg.sunInt;
     this.sunLight.position.set(...cfg.sunPos);
+    if (this.fillLight) {
+      this.fillLight.color.setHex(cfg.fill);
+      this.fillLight.intensity = cfg.fillInt;
+    }
     this.eveningFillLight.intensity = cfg.interiorFill;
 
     if (this.lampMat) {
-      this.lampMat.emissiveIntensity = cfg.lampsOn ? 1.2 : 0.12;
+      this.lampMat.emissiveIntensity = cfg.lampsOn ? 1.25 : 0.14;
     }
     if (this.windowPaneMat) {
       const winHex = phaseId === 'dem' ? 0x263554 : phaseId === 'toi' ? 0x45587c : phaseId === 'chieu' ? 0xf5dcb0 : 0xcfe8be;
@@ -346,6 +392,19 @@ export class HouseScene3D {
     }
     noCastList.push(bakeColoredGeometry(gCyl10, PAL.ceramicCream, { pos: [-3.4, 0.94, -3.2], scale: [0.12, 0.24, 0.12] }));
     noCastList.push(bakeColoredGeometry(gSph7, PAL.flowerCream, { pos: [-3.4, 1.12, -3.2], scale: [0.09, 0.09, 0.09] }));
+    // Chi tiết sinh động bàn ăn & quầy bếp (0 draw call thêm, 0 collider)
+    for (const [ox, oz, col, sr] of [
+      [-0.45, 0.34, PAL.ceramicCream, 0.13],
+      [0.44, 0.28, PAL.ceramicCream, 0.13],
+      [0.12, -0.48, PAL.ceramicCream, 0.13],
+      [-0.46, -0.22, PAL.sageLight, 0.17],
+      [0.42, -0.24, PAL.terracotta, 0.11]
+    ]) {
+      noCastList.push(bakeColoredGeometry(gCyl10, col, { pos: [-3.4 + ox, 0.87, -3.2 + oz], scale: [sr, 0.07, sr] }));
+    }
+    addBox(noCastList, 0.62, 0.04, 0.4, PAL.oakLight, -4.15, 0.97, -6.32, 0.08);
+    noCastList.push(bakeColoredGeometry(gCyl10, PAL.fabricHoney, { pos: [-2.12, 1.03, -6.58], scale: [0.08, 0.16, 0.08] }));
+    noCastList.push(bakeColoredGeometry(gCyl10, PAL.sage, { pos: [-1.92, 1.01, -6.58], scale: [0.07, 0.13, 0.07] }));
 
     // === 2. GÓC HỌC ===
     addWindow(4.3, 1.58, -6.82, 0);
@@ -355,6 +414,10 @@ export class HouseScene3D {
     addBox(castList, 0.56, 0.72, 1.0, PAL.oak, 5.65, 0.36, -5.92);
     addBox(noCastList, 0.8, 0.04, 0.52, PAL.fabricCream, 4.35, 0.83, -5.85);
     addBox(noCastList, 0.46, 0.12, 0.32, PAL.sage, 3.55, 0.87, -6.1);
+    // Hộp bút màu nhỏ trên bàn học (0 draw call thêm)
+    noCastList.push(bakeColoredGeometry(gCyl10, PAL.terracotta, { pos: [3.95, 0.9, -6.14], scale: [0.075, 0.16, 0.075] }));
+    addBox(noCastList, 0.025, 0.16, 0.025, PAL.fabricHoney, 3.93, 1.0, -6.13, 0.18);
+    addBox(noCastList, 0.025, 0.17, 0.025, PAL.sageLight, 3.98, 1.01, -6.15, -0.16);
     addBox(noCastList, 0.26, 0.06, 0.26, PAL.sage, 5.38, 0.84, -6.15);
     addBox(noCastList, 0.05, 0.46, 0.05, PAL.sage, 5.38, 1.08, -6.15);
     lampList.push(bakeColoredGeometry(gCyl10, 0xfff0c8, { pos: [5.26, 1.32, -6.08], scale: [0.16, 0.18, 0.16] }));
@@ -408,6 +471,9 @@ export class HouseScene3D {
 
     castList.push(bakeColoredGeometry(gCyl10, PAL.oakLight, { pos: [-1.15, 0.21, 5.95], scale: [0.34, 0.42, 0.34] }));
     noCastList.push(bakeColoredGeometry(gSph7, PAL.fabricCream, { pos: [-1.15, 0.45, 5.95], scale: [0.16, 0.16, 0.16] }));
+    // Hai khối đồ chơi gỗ nhỏ cạnh giỏ phòng con (0 draw call thêm, 0 collider)
+    addBox(noCastList, 0.2, 0.2, 0.2, PAL.terracotta, -1.68, 0.14, 6.2, 0.32);
+    addBox(noCastList, 0.17, 0.17, 0.17, PAL.fabricHoney, -1.42, 0.125, 6.32, -0.25);
     addPlant(-1.25, 0, 1.05, 0.85);
 
     // === 4. SÂN VƯỜN ===
@@ -448,9 +514,12 @@ export class HouseScene3D {
     castList.push(bakeColoredGeometry(gCyl10, PAL.terracotta, { pos: [1.05, 0.39, 1.15], scale: [0.25, 0.78, 0.25] }));
     addPlant(1.05, 0, 2.25, 0.9);
     addPlant(1.15, 0, 5.75, 0.85, true);
+    addPlant(7.1, 0, 5.65, 0.74, true);
     for (const [fx, fz, fcol] of [
       [1.3, 5.35, PAL.flowerCoral], [1.52, 5.45, PAL.flowerCoral],
-      [1.15, 5.52, PAL.flowerCream], [5.55, 1.55, PAL.flowerCream], [5.75, 1.72, PAL.flowerCream]
+      [1.15, 5.52, PAL.flowerCream], [5.55, 1.55, PAL.flowerCream],
+      [5.75, 1.72, PAL.flowerCream], [6.95, 2.65, PAL.flowerCoral],
+      [7.15, 2.48, PAL.flowerCream], [4.7, 5.85, PAL.flowerCream]
     ]) {
       noCastList.push(bakeColoredGeometry(gSmallLeaf, PAL.leafMid, { pos: [fx, 0.07, fz], scale: [0.32, 0.16, 0.32] }));
       noCastList.push(bakeColoredGeometry(gSph7, fcol, { pos: [fx, 0.14, fz], scale: [0.075, 0.075, 0.075] }));
@@ -542,18 +611,41 @@ export class HouseScene3D {
     };
   }
 
-  updateCameraAndEffects(baPosition, dt) {
-    const targetLookX = THREE.MathUtils.clamp(baPosition.x * 0.28, -2.0, 2.0);
-    const targetLookZ = THREE.MathUtils.clamp(baPosition.z * 0.28, -1.6, 1.8) + (this.baseLookOffsetZ || 0.35);
-    const damp = Math.min(1, dt * 4.5);
-    this.cameraLookTarget.x = THREE.MathUtils.lerp(this.cameraLookTarget.x, targetLookX, damp);
-    this.cameraLookTarget.z = THREE.MathUtils.lerp(this.cameraLookTarget.z, targetLookZ, damp);
+  updateCameraAndEffects(focusPosition, dt, { paused = false } = {}) {
+    if (!paused && this.cameraZoomElapsed < this.cameraZoomDuration) {
+      this.cameraZoomElapsed = Math.min(this.cameraZoomDuration, this.cameraZoomElapsed + dt);
+      const t = this.cameraZoomElapsed / this.cameraZoomDuration;
+      // Cubic ease-out mượt ~340ms, không drift sau nhiều lần chuyển đổi
+      const eased = 1 - (1 - t) ** 3;
+      this.cameraZoomBlend = THREE.MathUtils.lerp(this.cameraZoomStart, this.cameraZoomTarget, eased);
+    }
 
-    const off = this.effectiveOffset || this.cameraOffset;
+    const overviewLookX = THREE.MathUtils.clamp(focusPosition.x * 0.28, -2.0, 2.0);
+    const overviewLookZ = THREE.MathUtils.clamp(focusPosition.z * 0.28, -1.6, 1.8) + (this.baseLookOffsetZ || 0.35);
+    const closeupLookX = THREE.MathUtils.clamp(focusPosition.x * 0.78, -5.2, 5.2);
+    const closeupLookZ = THREE.MathUtils.clamp(focusPosition.z * 0.78, -4.4, 4.4) + 0.15;
+
+    const targetLookX = THREE.MathUtils.lerp(overviewLookX, closeupLookX, this.cameraZoomBlend);
+    const targetLookZ = THREE.MathUtils.lerp(overviewLookZ, closeupLookZ, this.cameraZoomBlend);
+    const targetLookY = THREE.MathUtils.lerp(0.45, 0.72, this.cameraZoomBlend);
+
+    const damp = paused ? 0 : Math.min(1, dt * 6.0);
+    if (!paused) {
+      this.cameraLookTarget.x = THREE.MathUtils.lerp(this.cameraLookTarget.x, targetLookX, damp);
+      this.cameraLookTarget.y = THREE.MathUtils.lerp(this.cameraLookTarget.y, targetLookY, damp);
+      this.cameraLookTarget.z = THREE.MathUtils.lerp(this.cameraLookTarget.z, targetLookZ, damp);
+    }
+
+    const ovOff = this.effectiveOverviewOffset || this.cameraOffset;
+    const cuOff = this.effectiveCloseupOffset || this.cameraOffset;
+    const offX = THREE.MathUtils.lerp(ovOff.x, cuOff.x, this.cameraZoomBlend);
+    const offY = THREE.MathUtils.lerp(ovOff.y, cuOff.y, this.cameraZoomBlend);
+    const offZ = THREE.MathUtils.lerp(ovOff.z, cuOff.z, this.cameraZoomBlend);
+
     this.camera.position.set(
-      this.cameraLookTarget.x + off.x,
-      off.y,
-      this.cameraLookTarget.z + off.z
+      this.cameraLookTarget.x + offX,
+      this.cameraLookTarget.y + offY,
+      this.cameraLookTarget.z + offZ
     );
     this.camera.lookAt(this.cameraLookTarget);
 

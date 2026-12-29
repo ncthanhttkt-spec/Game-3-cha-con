@@ -1,9 +1,24 @@
 {
   "_huong_dan": "Bo tep .glb/.fbx trong Assets/Art/Models/ va khai bao duong dan tuong doi. Neu khong tai duoc, game tu dung hinh fallback Dot 3 (khong hien ca hai cung luc).",
+  "defaultQuality": "mobile",
+  "modelSets": {
+    "mobile": {
+      "ba": "family_mobile/ba.glb",
+      "me": "family_mobile/me.glb",
+      "anh": "family_mobile/anh.glb",
+      "ut": "family_mobile/ut.glb"
+    },
+    "detail": {
+      "ba": "family/ba.glb",
+      "me": "family/me.glb",
+      "anh": "family/anh.glb",
+      "ut": "family/ut.glb"
+    }
+  },
   "models": {
-    "ba": "family/ba.glb",
-    "me": "family/me.glb",
-    "anh": "family/anh.glb",
-    "ut": "family/ut.glb"
+    "ba": "family_mobile/ba.glb",
+    "me": "family_mobile/me.glb",
+    "anh": "family_mobile/anh.glb",
+    "ut": "family_mobile/ut.glb"
   }
 }

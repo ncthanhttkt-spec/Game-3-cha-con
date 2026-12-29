@@ -21,6 +21,54 @@ export class CharacterModelRegistry {
     return this.manifest;
   }
 
+  resolveModelSet(quality = 'mobile') {
+    if (this.manifest?.modelSets?.[quality]) {
+      return this.manifest.modelSets[quality];
+    }
+    return this.manifest?.models || {};
+  }
+
+  disposeLoadedModel(rootObject, mixer = null) {
+    if (mixer) {
+      try {
+        mixer.stopAllAction();
+        if (rootObject) mixer.uncacheRoot(rootObject);
+      } catch {
+        // An toàn khi giải phóng mixer
+      }
+    }
+    if (!rootObject) return;
+    const disposedGeos = new Set();
+    const disposedMats = new Set();
+    const disposedTexs = new Set();
+    rootObject.traverse((child) => {
+      if (child.isSkinnedMesh && child.skeleton) {
+        try {
+          child.skeleton.dispose();
+        } catch {}
+      }
+      if (child.geometry && !disposedGeos.has(child.geometry)) {
+        disposedGeos.add(child.geometry);
+        child.geometry.dispose();
+      }
+      if (child.material) {
+        const mats = Array.isArray(child.material) ? child.material : [child.material];
+        for (const m of mats) {
+          if (!m || disposedMats.has(m)) continue;
+          disposedMats.add(m);
+          for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap']) {
+            const tex = m[k];
+            if (tex && !disposedTexs.has(tex)) {
+              disposedTexs.add(tex);
+              tex.dispose();
+            }
+          }
+          m.dispose();
+        }
+      }
+    });
+  }
+
   async loadCustomModelFromUrl(url, extHint = '', targetHeight = 1.7, floorSurfaceY = 0.04) {
     const lower = (extHint || url).toLowerCase();
     let rootObject = null;

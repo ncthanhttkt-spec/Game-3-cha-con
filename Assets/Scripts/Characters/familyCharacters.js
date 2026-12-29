@@ -477,6 +477,7 @@ export class FamilyCharacterActor {
     this.activeActionName = 'idle';
     this.animationPaused = false;
     this.usingCustomModel = false;
+    this.modelQuality = 'fallback';
     this._buildDefaultRig();
   }
 
@@ -497,7 +498,21 @@ export class FamilyCharacterActor {
     this.poseTimer = poseName === 'none' ? 0 : durationSec;
   }
 
-  attachCustomModel({ rootObject, mixer, actions }) {
+  attachCustomModel({ rootObject, mixer, actions, quality = 'custom' }, disposePrevFn = null) {
+    // Tách điện thoại chơi lén khỏi model cũ TRƯỚC KHI giải phóng để không mất mesh/material dùng chung
+    const phone = this.id === 'ba' ? this.visual?.sneakPhoneMesh : null;
+    if (phone && phone.parent) {
+      phone.parent.remove(phone);
+    }
+
+    // Giải phóng mô hình GLB/FBX cũ (không giữ song song 2 bộ mesh trong scene/bộ nhớ)
+    if (this.customModelRoot) {
+      this.root.remove(this.customModelRoot);
+      if (typeof disposePrevFn === 'function') {
+        disposePrevFn(this.customModelRoot, this.customMixer);
+      }
+    }
+
     // Ẩn HOÀN TOÀN hình fallback Đợt 3 (chỉ giữ ringMesh và hitMesh) để không bao giờ nhân đôi nhân vật
     if (this.visual?.hips) this.visual.hips.visible = false;
     if (this.visual?.group) {
@@ -507,25 +522,56 @@ export class FamilyCharacterActor {
         }
       }
     }
-    if (this.customModelRoot) this.root.remove(this.customModelRoot);
+
     this.customModelRoot = rootObject;
     this.customMixer = mixer;
     this.customActions = actions || {};
     this.usingCustomModel = true;
+    this.modelQuality = quality;
     this.activeActionName = 'idle';
     if (this.customActions.idle) {
       this.customActions.idle.reset().play();
     }
 
-    // Gắn điện thoại chơi lén lên xương thân (hoặc gốc) khi Ba Rô dùng GLB
-    if (this.id === 'ba' && this.visual?.sneakPhoneMesh) {
-      const phone = this.visual.sneakPhoneMesh;
+    // Gắn lại điện thoại chơi lén lên Ba Rô khi dùng GLB
+    if (phone) {
       phone.visible = this.isSneaking;
       phone.position.set(0, 1.05, 0.28);
       rootObject.add(phone);
     }
 
     this.root.add(rootObject);
+  }
+
+  restoreFallbackRig(disposePrevFn = null) {
+    const phone = this.id === 'ba' ? this.visual?.sneakPhoneMesh : null;
+    if (phone && phone.parent) {
+      phone.parent.remove(phone);
+    }
+    if (this.customModelRoot) {
+      this.root.remove(this.customModelRoot);
+      if (typeof disposePrevFn === 'function') {
+        disposePrevFn(this.customModelRoot, this.customMixer);
+      }
+    }
+    this.customModelRoot = null;
+    this.customMixer = null;
+    this.customActions = {};
+    this.usingCustomModel = false;
+    this.modelQuality = 'fallback';
+    this.activeActionName = 'idle';
+
+    if (this.visual?.hips) this.visual.hips.visible = true;
+    if (this.visual?.group) {
+      for (const child of this.visual.group.children) {
+        child.visible = true;
+      }
+    }
+    if (phone && this.visual?.torsoPivot) {
+      phone.visible = this.isSneaking;
+      phone.position.set(0, this.preset.torsoH * 0.62, this.preset.shoulderW * 0.72 * 0.58 * 1.48);
+      this.visual.torsoPivot.add(phone);
+    }
   }
 
   setAnimationPaused(paused) {

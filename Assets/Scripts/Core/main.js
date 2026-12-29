@@ -12,6 +12,27 @@ import { GameUIController, renderFatalDataError } from '../UI/uiController.js';
 import { getDisplayName } from '../UI/characterNames.js';
 import { CharacterModelRegistry } from '../../Art/Models/modelRegistry.js';
 
+const GFX_PREF_KEY = 'ba_cha_con_gfx_pref_v1';
+
+function readModelQualityPref(defaultQuality = 'mobile') {
+  try {
+    const raw = localStorage.getItem(GFX_PREF_KEY);
+    if (!raw) return defaultQuality;
+    const parsed = JSON.parse(raw);
+    return parsed?.modelQuality === 'detail' ? 'detail' : 'mobile';
+  } catch {
+    return defaultQuality;
+  }
+}
+
+function saveModelQualityPref(quality) {
+  try {
+    localStorage.setItem(GFX_PREF_KEY, JSON.stringify({ modelQuality: quality }));
+  } catch {
+    // Bỏ qua nếu trình duyệt chặn lưu cục bộ
+  }
+}
+
 async function bootstrapGame() {
   const canvas = document.getElementById('gameCanvas');
   const startOverlay = document.getElementById('startOverlay');
@@ -52,7 +73,61 @@ async function bootstrapGame() {
   let sneakStartCraving = 0;
   let caughtCooldownSec = 0;
   let sneakRestartCooldownSec = 0;
+  let currentModelQuality = readModelQualityPref('mobile');
+  let activeModelSwapToken = 0;
+  let focusedCharId = 'ba';
   let ui = null;
+  const cameraFocusVec = new THREE.Vector3();
+
+  const applyFamilyModelQuality = async (quality, { showNotice = false } = {}) => {
+    const resolvedQuality = quality === 'detail' ? 'detail' : 'mobile';
+    const swapToken = ++activeModelSwapToken;
+    const modelMap = modelRegistry.resolveModelSet(resolvedQuality);
+    let loadedCount = 0;
+
+    for (const charId of ['ba', 'me', 'anh', 'ut']) {
+      const fileName = modelMap[charId];
+      if (!fileName || !actors[charId]) continue;
+      try {
+        const url = `./Assets/Art/Models/${fileName}`;
+        const loaded = await modelRegistry.loadCustomModelFromUrl(
+          url,
+          fileName,
+          actors[charId].preset.height
+        );
+        if (swapToken !== activeModelSwapToken) {
+          modelRegistry.disposeLoadedModel(loaded.rootObject, loaded.mixer);
+          return false;
+        }
+        actors[charId].attachCustomModel(
+          { ...loaded, quality: resolvedQuality },
+          (oldRoot, oldMixer) => modelRegistry.disposeLoadedModel(oldRoot, oldMixer)
+        );
+        loadedCount++;
+      } catch (err) {
+        console.warn(`Không nạp được mô hình ${fileName} (${resolvedQuality}) cho ${charId}:`, err);
+        if (swapToken === activeModelSwapToken && !actors[charId].usingCustomModel) {
+          actors[charId].restoreFallbackRig((oldRoot, oldMixer) => modelRegistry.disposeLoadedModel(oldRoot, oldMixer));
+        }
+      }
+    }
+
+    if (swapToken !== activeModelSwapToken) return false;
+    currentModelQuality = resolvedQuality;
+    saveModelQualityPref(resolvedQuality);
+    if (showNotice && ui) {
+      if (loadedCount === 4) {
+        ui.showToast(
+          resolvedQuality === 'mobile'
+            ? 'Đã chuyển sang nhân vật 3D Mobile (nhẹ hơn).'
+            : 'Đã chuyển sang nhân vật 3D Chi tiết cao.'
+        );
+      } else {
+        ui.showToast(`Một số mô hình (${resolvedQuality}) lỗi tải — giữ tạm mô hình dự phòng.`, 'danger');
+      }
+    }
+    return loadedCount === 4;
+  };
 
   const isAnyModalOpen = () =>
     !modalRoot.classList.contains('hidden') || !startOverlay.classList.contains('hidden');
@@ -78,6 +153,7 @@ async function bootstrapGame() {
   );
 
   const selectCharacterVisual = (charId) => {
+    focusedCharId = charId || 'ba';
     for (const id of ['ba', 'me', 'anh', 'ut']) {
       actors[id].setSelected(id === charId);
     }
@@ -277,6 +353,9 @@ async function bootstrapGame() {
       onAdvancePhaseClicked: () => {
         handlePhaseTransitionResult(engine.advancePhase());
       },
+      onToggleCameraView: () => scene3d.toggleCameraViewMode(),
+      getModelQuality: () => currentModelQuality,
+      onChangeModelQuality: (quality) => applyFamilyModelQuality(quality, { showNotice: true }),
       onConfirmNextDay: () => {
         engine.startNextDay();
         const ph = engine.currentPhase;
@@ -291,23 +370,11 @@ async function bootstrapGame() {
     }
   });
 
-  // Tự động nạp mô hình 3D từ Assets/Art/Models/models.json nếu người dùng đã cấu hình
-  modelRegistry.loadManifest('.').then(async (manifest) => {
-    const entries = Object.entries(manifest?.models || {});
-    for (const [charId, fileName] of entries) {
-      if (!fileName || !actors[charId]) continue;
-      try {
-        const url = `./Assets/Art/Models/${fileName}`;
-        const loaded = await modelRegistry.loadCustomModelFromUrl(
-          url,
-          fileName,
-          actors[charId].preset.height
-        );
-        actors[charId].attachCustomModel(loaded);
-      } catch (err) {
-        console.warn(`Không tự nạp được mô hình ${fileName} cho ${charId}:`, err);
-      }
-    }
+  // Tự động nạp bộ mô hình 3D theo tùy chọn đồ họa độc lập (mặc định: mobile sau kiểm chứng A/B)
+  modelRegistry.loadManifest('.').then((manifest) => {
+    const defaultQ = manifest?.defaultQuality === 'detail' ? 'detail' : 'mobile';
+    const targetQ = readModelQualityPref(defaultQ);
+    return applyFamilyModelQuality(targetQ, { showNotice: false });
   });
 
   // --- Màn hình chào UI V2 ---
@@ -490,7 +557,19 @@ async function bootstrapGame() {
       actors[id].update(dt);
     }
 
-    scene3d.updateCameraAndEffects(actors.ba.position, dt);
+    if (scene3d.getCameraViewMode() === 'closeup' && focusedCharId !== 'ba' && actors[focusedCharId]) {
+      const other = actors[focusedCharId].position;
+      const dist = Math.hypot(actors.ba.position.x - other.x, actors.ba.position.z - other.z);
+      if (dist <= 4.2) {
+        cameraFocusVec.copy(actors.ba.position).lerp(other, 0.45);
+      } else {
+        cameraFocusVec.copy(actors.ba.position);
+      }
+    } else {
+      cameraFocusVec.copy(actors.ba.position);
+    }
+
+    scene3d.updateCameraAndEffects(cameraFocusVec, dt, { paused: gameStarted && modalOpen });
     scene3d.render();
     ui.updateFloatingNametags(headVecScratch);
   }

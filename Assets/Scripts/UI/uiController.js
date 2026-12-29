@@ -110,6 +110,10 @@ export class GameUIController {
         </div>
 
         <div class="hud-right">
+          <button type="button" class="icon-btn" id="btnToggleCamera" aria-label="Chuyển góc nhìn cận cảnh hoặc tổng thể" aria-pressed="false">
+            ${UI_ICONS.zoomIn}
+            <span class="icon-btn-label" id="btnToggleCameraLabel">Cận cảnh</span>
+          </button>
           <button type="button" class="icon-btn" id="btnFamilyPanel" aria-label="Bảng chỉ số gia đình">
             ${UI_ICONS.family}
             <span class="icon-btn-label">Gia đình</span>
@@ -157,6 +161,14 @@ export class GameUIController {
     this.joystickKnobEl = document.getElementById('joystickKnob');
     this._setupVirtualJoystick();
     this.setJoystickVisible(this.joystickEnabled);
+
+    document.getElementById('btnToggleCamera').addEventListener('click', () => {
+      this.sound.playTap();
+      const nextMode = this.callbacks.onToggleCameraView
+        ? this.callbacks.onToggleCameraView()
+        : this.scene3d.toggleCameraViewMode();
+      this.syncCameraToggleButton(nextMode);
+    });
 
     document.getElementById('btnFamilyPanel').addEventListener('click', () => {
       this.sound.playTap();
@@ -278,6 +290,15 @@ export class GameUIController {
     if (!this.joystickEl) return;
     const modalOpen = !this.modalRoot.classList.contains('hidden');
     this.joystickEl.classList.toggle('hidden', !this.joystickEnabled || modalOpen);
+  }
+
+  syncCameraToggleButton(mode = this.scene3d.getCameraViewMode()) {
+    const btn = document.getElementById('btnToggleCamera');
+    if (!btn) return;
+    const isCloseup = mode === 'closeup';
+    btn.innerHTML = `${isCloseup ? UI_ICONS.zoomOut : UI_ICONS.zoomIn}<span class="icon-btn-label" id="btnToggleCameraLabel">${isCloseup ? 'Tổng thể' : 'Cận cảnh'}</span>`;
+    btn.setAttribute('aria-pressed', String(isCloseup));
+    btn.setAttribute('aria-label', isCloseup ? 'Quay về góc nhìn tổng thể cả nhà' : 'Phóng gần cận cảnh nhân vật');
   }
 
   getJoystickVector() {
@@ -405,7 +426,8 @@ export class GameUIController {
    */
   updateFloatingNametags(headVecScratch) {
     const baPos = this.actors.ba.position;
-    const topSafeY = (this.topBarEl?.getBoundingClientRect().bottom || 56) + 26;
+    // Nhãn dùng translate(-50%, -100%) nên cạnh trên là y - height (~30px); chừa 38px để không chạm topBar
+    const topSafeY = (this.topBarEl?.getBoundingClientRect().bottom || 56) + 38;
     const bottomSafeY = window.innerHeight - 66;
     const activeItems = [];
 
@@ -924,6 +946,7 @@ export class GameUIController {
     const gAnh = this.engine.state.genders.anh;
     const gUt = this.engine.state.genders.ut;
     const midMode = this.scene3d.midRangeMode;
+    const modelQuality = this.callbacks.getModelQuality ? this.callbacks.getModelQuality() : 'mobile';
 
     this._openModal(`
       <div class="modal-card" role="dialog" aria-label="Cài đặt trò chơi">
@@ -956,6 +979,13 @@ export class GameUIController {
 
             <div class="set-group">
               <h4>Điều khiển &amp; hiệu năng</h4>
+              <label class="set-row">
+                <span>Chất lượng nhân vật 3D</span>
+                <select id="selModelQuality">
+                  <option value="mobile" ${modelQuality === 'mobile' ? 'selected' : ''}>Mobile (nhẹ, khuyến nghị)</option>
+                  <option value="detail" ${modelQuality === 'detail' ? 'selected' : ''}>Chi tiết cao (bản gốc)</option>
+                </select>
+              </label>
               <label class="set-check">
                 <span>Chế độ mượt Android tầm trung</span>
                 <input type="checkbox" id="chkMidRange" ${midMode ? 'checked' : ''} />
@@ -1002,6 +1032,12 @@ export class GameUIController {
       this._lastHudKey = '';
       this.updateHud();
     });
+    this.modalRoot.querySelector('#selModelQuality').addEventListener('change', async (e) => {
+      const nextQ = e.target.value;
+      if (this.callbacks.onChangeModelQuality) {
+        await this.callbacks.onChangeModelQuality(nextQ);
+      }
+    });
     this.modalRoot.querySelector('#chkMidRange').addEventListener('change', (e) => {
       this.scene3d.applyQualityMode(e.target.checked);
       this.showToast(e.target.checked ? 'Đã bật chế độ mượt.' : 'Đã bật đồ họa đầy đủ.');
@@ -1046,7 +1082,10 @@ export class GameUIController {
           const loaded = await this.modelRegistry.loadCustomModelFromUrl(
             blobUrl, file.name, this.actors[cid].preset.height
           );
-          this.actors[cid].attachCustomModel(loaded);
+          this.actors[cid].attachCustomModel(
+            { ...loaded, quality: 'custom' },
+            (oldRoot, oldMixer) => this.modelRegistry.disposeLoadedModel(oldRoot, oldMixer)
+          );
           this.showToast(`Đã gắn ${file.name} cho ${this.engine.getCharacterTitle(cid)}.`);
         } catch (err) {
           this.showToast(`Không nạp được ${file.name}: ${err.message}`, 'danger');
