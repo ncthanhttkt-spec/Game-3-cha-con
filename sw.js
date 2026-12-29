@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ba-cha-con-offline-v9';
+const CACHE_NAME = 'ba-cha-con-offline-v10';
 
 const CORE_ASSETS = [
   './',
@@ -10,6 +10,11 @@ const CORE_ASSETS = [
   './Assets/Art/geometryBatcher.js',
   './Assets/Art/Models/models.json',
   './Assets/Art/Models/modelRegistry.js',
+  './Assets/Art/Models/family/manifest.json',
+  './Assets/Art/Models/family/ba.glb',
+  './Assets/Art/Models/family/me.glb',
+  './Assets/Art/Models/family/anh.glb',
+  './Assets/Art/Models/family/ut.glb',
   './Assets/StreamingAssets/balance.json',
   './Assets/StreamingAssets/situations.json',
   './Assets/Data/schemaValidator.js',

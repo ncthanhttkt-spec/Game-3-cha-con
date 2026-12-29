@@ -189,14 +189,16 @@ async function bootstrapGame() {
           sound.playCaughtAlert();
           momPatrol.triggerCaughtFlash();
           actors.ba.setPose('embarrassed', 2.6);
-          actors.me.setPose('tired', 2.0);
+          actors.me.setPose('talk', 2.0);
           ui.showToast('Mẹ Nhi bắt gặp Ba Rô chơi lén! Niềm tin giảm nặng.', 'danger');
         } else {
           sound.playSuccess();
           if (res.method === 'lam_cung' || res.method === 'thoa_thuan') {
             actors.ba.setPose('happy', 1.8);
+          } else if (res.method === 'giai_thich' || res.method === 'xin_phep') {
+            actors.ba.setPose('talk', 1.9);
           } else if (res.method === 'ra_lenh') {
-            actors.ba.setPose('tired', 1.6);
+            actors.ba.setPose('talk', 1.6);
           }
           const authorName = getDisplayName(res.diaryEntry?.author);
           const replyPreview = res.diaryEntry?.text ? ` — ${authorName}: “${res.diaryEntry.text}”` : '';
@@ -484,6 +486,7 @@ async function bootstrapGame() {
     }
 
     for (const id of ['ba', 'me', 'anh', 'ut']) {
+      actors[id].setAnimationPaused(gameStarted && modalOpen);
       actors[id].update(dt);
     }
 

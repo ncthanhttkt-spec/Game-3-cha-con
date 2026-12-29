@@ -474,6 +474,9 @@ export class FamilyCharacterActor {
 
     this.customMixer = null;
     this.customActions = {};
+    this.activeActionName = 'idle';
+    this.animationPaused = false;
+    this.usingCustomModel = false;
     this._buildDefaultRig();
   }
 
@@ -495,13 +498,52 @@ export class FamilyCharacterActor {
   }
 
   attachCustomModel({ rootObject, mixer, actions }) {
+    // Ẩn HOÀN TOÀN hình fallback Đợt 3 (chỉ giữ ringMesh và hitMesh) để không bao giờ nhân đôi nhân vật
     if (this.visual?.hips) this.visual.hips.visible = false;
+    if (this.visual?.group) {
+      for (const child of this.visual.group.children) {
+        if (child !== this.visual.ringMesh && child !== this.visual.hitMesh) {
+          child.visible = false;
+        }
+      }
+    }
     if (this.customModelRoot) this.root.remove(this.customModelRoot);
     this.customModelRoot = rootObject;
     this.customMixer = mixer;
     this.customActions = actions || {};
     this.usingCustomModel = true;
+    this.activeActionName = 'idle';
+    if (this.customActions.idle) {
+      this.customActions.idle.reset().play();
+    }
+
+    // Gắn điện thoại chơi lén lên xương thân (hoặc gốc) khi Ba Rô dùng GLB
+    if (this.id === 'ba' && this.visual?.sneakPhoneMesh) {
+      const phone = this.visual.sneakPhoneMesh;
+      phone.visible = this.isSneaking;
+      phone.position.set(0, 1.05, 0.28);
+      rootObject.add(phone);
+    }
+
     this.root.add(rootObject);
+  }
+
+  setAnimationPaused(paused) {
+    this.animationPaused = Boolean(paused);
+  }
+
+  _switchCustomAction(nextName, fadeSeconds = 0.16) {
+    if (!this.customMixer || !this.customActions) return;
+    const resolvedName = this.customActions[nextName] ? nextName : 'idle';
+    if (this.activeActionName === resolvedName) return;
+    const prevAction = this.customActions[this.activeActionName];
+    const nextAction = this.customActions[resolvedName];
+    if (!nextAction) return;
+    nextAction.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();
+    if (prevAction && prevAction !== nextAction) {
+      prevAction.crossFadeTo(nextAction, fadeSeconds, false);
+    }
+    this.activeActionName = resolvedName;
   }
 
   setSelected(isSelected) {
@@ -623,7 +665,24 @@ export class FamilyCharacterActor {
     this.currentSpeed = dt > 0.0001 ? travelDist / dt : 0;
 
     if (this.customMixer) {
-      this.customMixer.update(dt);
+      let desired = 'idle';
+      if (movingNow) {
+        desired = 'walk';
+      } else if (this.pose === 'happy') {
+        desired = 'happy';
+      } else if (this.pose === 'talk' || this.pose === 'study' || this.pose === 'eat' || this.pose === 'care') {
+        desired = 'talk';
+      }
+      this._switchCustomAction(desired, 0.16);
+      if (this.activeActionName === 'walk' && this.customActions.walk) {
+        // Điều chỉnh nhịp bước khớp tốc độ dịch chuyển thực tế (giảm trượt chân)
+        const refSpeed = Math.max(0.8, this.walkSpeed * 0.72);
+        const speedRatio = Math.max(0.65, Math.min(1.45, this.currentSpeed / refSpeed));
+        this.customActions.walk.setEffectiveTimeScale(speedRatio);
+      }
+      if (!this.animationPaused) {
+        this.customMixer.update(dt);
+      }
       return;
     }
 
