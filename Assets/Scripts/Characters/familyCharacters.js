@@ -184,6 +184,7 @@ export class FamilyCharacterActor {
     this.onArriveCallback = null;
     this.walkPhase = Math.random() * Math.PI * 2;
     this.isMoving = false;
+    this._inputMoving = false;
     this.isSneaking = false;
     this.selected = charId === 'ba';
 
@@ -262,6 +263,7 @@ export class FamilyCharacterActor {
     this.facingYaw = Math.atan2(nx, nz);
     this.root.rotation.y = this.facingYaw;
     this.isMoving = true;
+    this._inputMoving = true;
   }
 
   _hitsInteriorWall(x, z) {
@@ -336,7 +338,8 @@ export class FamilyCharacterActor {
         this.visual.bodyRoot.rotation.z = this.isSneaking ? Math.sin(this.walkPhase * 4) * 0.05 : 0;
       }
     }
-    this.isMoving = this.waypoints.length > 0;
+    this.isMoving = this.waypoints.length > 0 || this._inputMoving;
+    this._inputMoving = false;
   }
 
   /**
