@@ -454,9 +454,16 @@ export class GameUIController {
       }
 
       const size = this._tagMeasurements[id] || { w: el.offsetWidth || 72, h: el.offsetHeight || 30 };
+      const priority =
+        (id === this._selectedCharId ? 100 : 0) +
+        (id === 'ba' ? 85 : 0) +
+        (hasSit ? 70 : 0) +
+        (isMomNear ? 55 : 0);
       activeItems.push({
         id,
         el,
+        priority,
+        hiddenByCollision: false,
         x: Math.max(size.w / 2 + 8, Math.min(window.innerWidth - size.w / 2 - 8, scr.x)),
         y: Math.max(topSafeY, Math.min(bottomSafeY, scr.y)),
         w: size.w,
@@ -473,12 +480,8 @@ export class GameUIController {
     if (alertRect && alertRect.width > 0) {
       for (const item of activeItems) {
         const halfW = item.w * 0.5;
-        const left = item.x - halfW;
-        const right = item.x + halfW;
-        const top = item.y - item.h;
-        const bottom = item.y;
-        const hitX = !(right <= alertRect.left - 4 || left >= alertRect.right + 4);
-        const hitY = !(bottom <= alertRect.top - 4 || top >= alertRect.bottom + 4);
+        const hitX = !(item.x + halfW <= alertRect.left - 4 || item.x - halfW >= alertRect.right + 4);
+        const hitY = !(item.y <= alertRect.top - 4 || item.y - item.h >= alertRect.bottom + 4);
         if (hitX && hitY) {
           item.y = Math.min(bottomSafeY, alertRect.bottom + item.h + 6);
         }
@@ -513,10 +516,31 @@ export class GameUIController {
       }
     }
 
+    // Ẩn nhãn ưu tiên thấp nếu vẫn chồng ở khung hẹp (736×414, 640×360)
+    const placed = [];
+    const byPriority = [...activeItems].sort((a, b) => b.priority - a.priority);
+    for (const item of byPriority) {
+      const collides = placed.some(
+        (p) => Math.abs(p.x - item.x) < (p.w + item.w) * 0.5 + 2 && Math.abs(p.y - item.y) < (p.h + item.h) * 0.5 + 2
+      );
+      if (collides) {
+        item.hiddenByCollision = true;
+      } else {
+        placed.push(item);
+      }
+    }
+
     for (const item of activeItems) {
+      const prev = this._lastTagStates[item.id];
+      if (item.hiddenByCollision) {
+        if (prev.dim !== true) {
+          item.el.classList.add('tag-dim');
+          prev.dim = true;
+        }
+        continue;
+      }
       const rx = Math.round(item.x);
       const ry = Math.round(item.y);
-      const prev = this._lastTagStates[item.id];
       if (prev.x !== rx || prev.y !== ry) {
         item.el.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -100%)`;
         prev.x = rx;
