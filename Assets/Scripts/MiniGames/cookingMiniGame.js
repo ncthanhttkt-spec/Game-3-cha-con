@@ -1,3 +1,5 @@
+import { FOOD_GROUP_ICONS, UI_ICONS } from '../UI/icons.js';
+
 const GROUP_LABELS = {
   tinh_bot: 'Tinh bột',
   dam: 'Chất đạm',
@@ -6,8 +8,11 @@ const GROUP_LABELS = {
 };
 
 /**
- * Mốc 6: Mini-game Nấu mâm cơm gia đình.
- * Quy tắc: Chọn nguyên liệu (4-5 món) cho đủ 4 nhóm chất. KHÔNG canh lửa, KHÔNG bấm theo nhịp.
+ * Mốc 6 / UI V2: Mini-game Nấu mâm cơm gia đình.
+ * - Trái: mâm cơm 4–5 ô cố định với icon SVG món ăn.
+ * - Phải: danh sách món cuộn gọn (2–3 cột), tap chọn/bỏ trực tiếp.
+ * - Header & footer ghim cố định để nút "Dọn mâm cơm lên bàn" luôn hiện ở 844×390 và 640×360.
+ * - Không canh lửa, không bấm theo nhịp, giữ nguyên quy tắc từ balance.json.
  */
 export class CookingMiniGameModal {
   constructor(containerEl, engine, sound, onComplete, onCancel = null) {
@@ -50,11 +55,15 @@ export class CookingMiniGameModal {
     const coveredGroups = new Set(chosenItems.map((i) => i.group));
     const readyCount = this.selectedIds.size >= cfg.minSlots && this.selectedIds.size <= cfg.maxSlots;
     const allGroupsCovered = cfg.requiredNutritionGroups.every((g) => coveredGroups.has(g));
+    const remainingMin = Math.max(0, cfg.minSlots - this.selectedIds.size);
 
     const groupPillsHtml = cfg.requiredNutritionGroups
       .map((g) => {
         const ok = coveredGroups.has(g);
-        return `<span class="nutri-pill ${ok ? 'nutri-ok' : 'nutri-missing'}">${ok ? '✓' : '○'} ${GROUP_LABELS[g] || g}</span>`;
+        return `<span class="nutri-pill ${ok ? 'nutri-ok' : ''}">
+          ${ok ? UI_ICONS.check : ''}
+          <span>${GROUP_LABELS[g] || g}</span>
+        </span>`;
       })
       .join('');
 
@@ -62,11 +71,11 @@ export class CookingMiniGameModal {
       .map((_, idx) => {
         const item = chosenItems[idx];
         if (!item) {
-          return `<div class="tray-dish empty">Đĩa ${idx + 1}</div>`;
+          return `<div class="tray-dish empty">Ô ${idx + 1}</div>`;
         }
-        return `<button type="button" class="tray-dish filled" data-remove="${item.id}" title="Chạm để bỏ ra">
+        return `<button type="button" class="tray-dish filled" data-remove="${item.id}" aria-label="Bỏ món ${item.label}">
+          <span class="tray-dish-icon">${FOOD_GROUP_ICONS[item.group] || ''}</span>
           <strong>${item.label}</strong>
-          <small>${GROUP_LABELS[item.group] || item.group}</small>
         </button>`;
       })
       .join('');
@@ -76,44 +85,46 @@ export class CookingMiniGameModal {
         const active = this.selectedIds.has(ing.id);
         const disabled = !active && this.selectedIds.size >= cfg.maxSlots;
         return `<button type="button" class="ing-btn ${active ? 'selected' : ''}" data-ing="${ing.id}" ${disabled ? 'disabled' : ''}>
+          <span class="ing-top">${FOOD_GROUP_ICONS[ing.group] || ''}<span>${GROUP_LABELS[ing.group] || ing.group}</span></span>
           <span class="ing-name">${ing.label}</span>
-          <span class="ing-group">${GROUP_LABELS[ing.group] || ing.group}</span>
         </button>`;
       })
       .join('');
+
+    const footerStatus = allGroupsCovered && readyCount
+      ? 'Mâm cơm đã đủ 4 nhóm chất.'
+      : remainingMin > 0
+        ? `Chọn thêm ${remainingMin} món (đủ 4 nhóm).`
+        : 'Đã đủ số món, còn thiếu nhóm chất.';
 
     this.containerEl.innerHTML = `
       <div class="modal-card cooking-card" role="dialog" aria-label="Nấu mâm cơm gia đình">
         <div class="modal-header">
           <div>
-            <h2>Mâm cơm gia đình (${this.selectedIds.size}/${cfg.maxSlots} món)</h2>
-            <p class="modal-sub">Chọn từ ${cfg.minSlots} đến ${cfg.maxSlots} món sao cho đủ cả 4 nhóm dinh dưỡng cho hai con.</p>
+            <h2>Mâm cơm gia đình · ${this.selectedIds.size}/${cfg.maxSlots} món</h2>
+            <p class="modal-sub">Chạm món bên phải để xếp vào mâm, chạm lại trên mâm để bỏ ra.</p>
           </div>
-          <button type="button" class="btn-ghost" id="btnCloseCooking">Đóng</button>
+          ${this.alreadySpentMinutes
+            ? ''
+            : `<button type="button" class="btn-close" id="btnCloseCooking" aria-label="Đóng">${UI_ICONS.close}</button>`}
         </div>
 
         <div class="nutri-bar">${groupPillsHtml}</div>
 
-        <div class="cooking-layout">
-          <div class="round-tray-wrap">
-            <div class="round-tray">
-              ${traySlotsHtml}
-            </div>
-            <p class="tray-hint">${
-              allGroupsCovered && readyCount
-                ? 'Mâm cơm đã cân đối đủ 4 nhóm chất!'
-                : `Chọn tối thiểu ${cfg.minSlots} món và phủ đủ 4 nhóm chất ở trên.`
-            }</p>
+        <div class="cooking-body">
+          <div class="tray-panel">
+            <div class="round-tray">${traySlotsHtml}</div>
           </div>
 
-          <div class="ing-grid">
-            ${ingredientsHtml}
+          <div class="ing-scroll">
+            <div class="ing-grid">${ingredientsHtml}</div>
           </div>
         </div>
 
         <div class="modal-footer">
+          <span class="footer-hint">${footerStatus}</span>
           <button type="button" class="btn-primary" id="btnServeMeal" ${readyCount ? '' : 'disabled'}>
-            Dọn mâm cơm lên bàn (${readyCount ? (allGroupsCovered ? 'Đủ chất' : 'Còn thiếu nhóm chất') : `Chọn thêm ${cfg.minSlots - this.selectedIds.size} món`})
+            Dọn mâm cơm lên bàn
           </button>
         </div>
       </div>
@@ -125,10 +136,6 @@ export class CookingMiniGameModal {
         if (this.onCancel) this.onCancel();
       }
     });
-    if (this.alreadySpentMinutes) {
-      const closeBtn = this.containerEl.querySelector('#btnCloseCooking');
-      if (closeBtn) closeBtn.style.display = 'none';
-    }
 
     this.containerEl.querySelectorAll('[data-ing]').forEach((btn) => {
       btn.addEventListener('click', () => this._toggleIngredient(btn.getAttribute('data-ing')));

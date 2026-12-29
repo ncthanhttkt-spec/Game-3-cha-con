@@ -185,13 +185,14 @@ async function bootstrapGame() {
         if (res.caughtByMom) {
           sound.playCaughtAlert();
           momPatrol.triggerCaughtFlash();
-          ui.showToast('Mẹ bắt gặp Ba chơi lén ngay trong tình huống! Niềm tin giảm nặng.', 'danger');
+          ui.showToast('Mẹ bắt gặp Ba chơi lén ngay trong tình huống! Niềm tin Mẹ giảm mạnh.', 'danger');
         } else {
           sound.playSuccess();
+          const replyPreview = res.diaryEntry?.text ? ` — ${res.diaryEntry.authorTitle}: “${res.diaryEntry.text}”` : '';
           ui.showToast(
             res.launchesMiniGame
               ? 'Mở mini-game...'
-              : `Đã xử lý xong (${res.spentMinutes} phút). Đã ghi vào nhật ký cuối ngày.`
+              : `Xong (${res.spentMinutes}p)${replyPreview}`
           );
         }
         saveGame(engine);
@@ -293,13 +294,12 @@ async function bootstrapGame() {
     }
   });
 
-  // --- Màn hình chào đầu game (người dùng chọn bắt đầu mới / tiếp tục & giới tính hai con) ---
+  // --- Màn hình chào UI V2 ---
   const savedAvailable = hasSavedGame();
   startOverlay.innerHTML = `
     <div class="start-card">
-      <h1>Ba Cha Con</h1>
-      <p class="start-lead">Chơi không phải kẻ thù của học; người lớn phải làm gương.</p>
-      <p class="start-sub">Bản mẫu 3D offline — 1 ngôi nhà 4 phòng, 4 nhân vật, 3 ngày đầu, Mẹ đi tuần & mini-game nấu mâm cơm.</p>
+      <h1>BA CHA CON</h1>
+      <p class="start-lead">Cùng nhau lớn lên</p>
 
       <div class="start-genders">
         <label>
@@ -321,14 +321,18 @@ async function bootstrapGame() {
       </div>
 
       <div class="start-actions">
-        <button type="button" class="btn-primary btn-large" id="btnStartNew">Bắt đầu Ngày 1</button>
-        ${savedAvailable ? '<button type="button" class="btn-secondary btn-large" id="btnContinueSave">Tiếp tục bản lưu</button>' : ''}
+        ${savedAvailable ? '<button type="button" class="btn-primary" id="btnContinueSave">Chơi tiếp</button>' : ''}
+        <button type="button" class="${savedAvailable ? 'btn-secondary' : 'btn-primary'}" id="btnStartNew">Bắt đầu ngày 1</button>
       </div>
-      <p class="start-tip">Mẹo: Chạm sàn nhà để Ba di chuyển, chạm nhân vật để trò chuyện, hoặc dùng phím mũi tên / WASD.</p>
+      <p class="start-hint">${savedAvailable ? 'Chọn "Chơi tiếp" để giữ bản lưu hiện tại.' : 'Chạm sàn để Ba đi lại, chạm nhân vật để trò chuyện hoặc dùng phím WASD.'}</p>
     </div>
   `;
 
   document.getElementById('btnStartNew').addEventListener('click', () => {
+    if (hasSavedGame()) {
+      const ok = window.confirm('Bắt đầu lại từ ngày 1 sẽ ghi đè bản lưu cũ khi bạn lưu tiếp. Bạn vẫn muốn bắt đầu mới?');
+      if (!ok) return;
+    }
     const gAnh = document.getElementById('startGenderAnh').value;
     const gUt = document.getElementById('startGenderUt').value;
     engine.setChildGender('anh', gAnh);
@@ -424,14 +428,15 @@ async function bootstrapGame() {
       if (caughtCooldownSec > 0) caughtCooldownSec = Math.max(0, caughtCooldownSec - dt);
       if (sneakRestartCooldownSec > 0) sneakRestartCooldownSec = Math.max(0, sneakRestartCooldownSec - dt);
 
-      // Di chuyển bằng WASD / phím mũi tên (xoay theo góc nhìn camera chéo)
-      let inX = 0;
-      let inZ = 0;
+      // Di chuyển bằng WASD / mũi tên hoặc cần điều khiển ảo (xoay theo góc camera chéo)
+      const joy = ui.getJoystickVector();
+      let inX = joy.x;
+      let inZ = joy.z;
       if (pressedKeys.has('w') || pressedKeys.has('arrowup')) { inX -= 1; inZ -= 1; }
       if (pressedKeys.has('s') || pressedKeys.has('arrowdown')) { inX += 1; inZ += 1; }
       if (pressedKeys.has('a') || pressedKeys.has('arrowleft')) { inX -= 1; inZ += 1; }
       if (pressedKeys.has('d') || pressedKeys.has('arrowright')) { inX += 1; inZ -= 1; }
-      if (inX !== 0 || inZ !== 0) {
+      if (Math.abs(inX) > 0.01 || Math.abs(inZ) > 0.01) {
         actors.ba.moveByInputVector(inX, inZ, dt);
       }
 
